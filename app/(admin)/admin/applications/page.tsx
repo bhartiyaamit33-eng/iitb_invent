@@ -1,5 +1,12 @@
 import Link from "next/link";
-import type { ApplicationStatus, ParticipationCategory, Prisma } from "@prisma/client";
+import type {
+  ApplicationStatus,
+  ParticipationCategory,
+  Prisma,
+  ReviewAssignmentStatus,
+  ReviewDecision,
+  ReviewRecommendation,
+} from "@prisma/client";
 import { prisma } from "@/lib/db";
 import {
   APPLICATION_STATUS_OPTIONS,
@@ -25,13 +32,35 @@ import {
   shortlistSummary,
 } from "@/lib/review-flow";
 import { ApplicationReviewDialog } from "@/components/admin/ApplicationReviewDialog";
+import { AdminReviewDialog } from "@/components/admin/AdminReviewDialog";
 import { ConfirmActionForm } from "@/components/admin/ConfirmActionForm";
 import { Badge, Empty, Notice, PageHeader } from "@/components/admin/ui";
+import { getCurrentUser } from "@/lib/auth/session";
 import { resendAllProformasAction, resendProformaAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 
 const SELECTED: ApplicationStatus[] = ["SHORTLISTED_PAPER", "SHORTLISTED_POSTER", "ATTENDEE"];
+
+function adminReviewSnapshot(review: {
+  reviewerId: string;
+  status: ReviewAssignmentStatus;
+  decision: ReviewDecision | null;
+  recommendation: ReviewRecommendation | null;
+  publicComments: string | null;
+  confidentialComments: string | null;
+  reviewer: { name: string };
+}) {
+  return {
+    reviewerId: review.reviewerId,
+    reviewerName: review.reviewer.name,
+    status: review.status,
+    decision: review.decision,
+    recommendation: review.recommendation,
+    publicComments: review.publicComments,
+    confidentialComments: review.confidentialComments,
+  };
+}
 
 const VIEWS: { key: string; label: string; where: Prisma.ConferenceApplicationWhereInput }[] = [
   { key: "all", label: "All", where: {} },
@@ -64,6 +93,7 @@ export default async function AdminApplicationsPage({
   }>;
 }) {
   const { q, view, status, participation, deleted, error, updated } = await searchParams;
+  const user = await getCurrentUser();
   await ensureApplicationNumbers();
   const query = q?.trim() ?? "";
   const current = VIEWS.find((v) => v.key === view) ?? VIEWS[0]!;
@@ -96,7 +126,19 @@ export default async function AdminApplicationsPage({
   const [applications, counts, resend] = await Promise.all([
     prisma.conferenceApplication.findMany({
       where: { AND: [base, current.where, statusFilter ? { status: statusFilter } : {}] },
-      include: { reviews: { select: { status: true, decision: true, recommendation: true } } },
+      include: {
+        reviews: {
+          select: {
+            status: true,
+            decision: true,
+            recommendation: true,
+            publicComments: true,
+            confidentialComments: true,
+            reviewerId: true,
+            reviewer: { select: { name: true, role: true } },
+          },
+        },
+      },
       orderBy: { createdAt: "desc" },
       take: 500,
     }),
@@ -123,7 +165,7 @@ export default async function AdminApplicationsPage({
         title="Applications"
         description={
           edition
-            ? `${plural(total, "registration")} for ${edition.name}${query || participationFilter ? " match your search" : ""}. Assign a reviewer, then confirm a shortlist only after their decision and a Turnitin check. That is when the author can pay.`
+            ? `${plural(total, "registration")} for ${edition.name}${query || participationFilter ? " match your search" : ""}. Add your review in the Admin review column. A shortlist still needs a recommendation and a Turnitin check before the author can pay.`
             : "There is no current edition."
         }
         actions={
@@ -226,6 +268,7 @@ export default async function AdminApplicationsPage({
                     <th>Institution</th>
                     <th>Participation</th>
                     <th>Reviews</th>
+                    <th>Admin review</th>
                     <th>Fee</th>
                     <th>Decision</th>
                     <th className="num">Registered</th>
@@ -238,6 +281,12 @@ export default async function AdminApplicationsPage({
                     const shortlisted = reviewerShortlisted(a.reviews);
                     const proforma = proformas.get(a.id);
                     const feeDue = applicationFeeDue(a);
+                    const ownReview = a.reviews.find(
+                      (review) => review.reviewerId === user?.id && review.reviewer.role === "ADMIN",
+                    );
+                    const otherAdminReviews = a.reviews.filter(
+                      (review) => review.reviewer.role === "ADMIN" && review.reviewerId !== user?.id,
+                    );
                     return (
                       <tr key={a.id}>
                         <td className="adm-mono" data-testid={`application-number-${a.id}`}>
@@ -287,6 +336,27 @@ export default async function AdminApplicationsPage({
                                 </span>
                               ) : null}
                             </>
+                          )}
+                        </td>
+                        <td style={{ minWidth: 210 }}>
+                          {a.participationCategory === "ATTENDEE" ? (
+                            <span className="adm-sub" style={{ marginTop: 0 }}>
+                              Not needed
+                            </span>
+                          ) : (
+                            <AdminReviewDialog
+                              applicationId={a.id}
+                              name={a.name}
+                              paperTitle={a.paperTitle}
+                              abstractHref={
+                                a.abstractStorageKey
+                                  ? withBasePath(`/api/conference/abstract/${a.abstractViewToken}`)
+                                  : null
+                              }
+                              returnTo={here}
+                              own={ownReview ? adminReviewSnapshot(ownReview) : null}
+                              others={otherAdminReviews.map(adminReviewSnapshot)}
+                            />
                           )}
                         </td>
                         <td>
