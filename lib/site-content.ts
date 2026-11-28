@@ -466,12 +466,6 @@ export const TECHNICAL_COMMITTEE: CommitteeMember[] = [
     focus: "center 22%",
   },
   {
-    name: "Prof. Rohan Chinchwadkar",
-    role: "IIT Bombay",
-    photo: "/assets/team/rohan-chinchwadkar.jpg",
-    focus: "center 30%",
-  },
-  {
     name: "Prof. Snehal Awate",
     role: "IIT Bombay",
     photo: "/assets/team/snehal-awate.jpg",
