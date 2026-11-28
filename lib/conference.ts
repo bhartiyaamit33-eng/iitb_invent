@@ -298,6 +298,28 @@ export function formatInrFromPaise(paise: number): string {
   }).format(paise / 100);
 }
 
+/** The organiser's final call on a paper or poster submission. */
+export type OrganiserOutcome = "PAPER" | "POSTER" | "NOT_SELECTED";
+
+export function organiserOutcomeStatus(outcome: OrganiserOutcome): ApplicationStatus {
+  if (outcome === "PAPER") return "SHORTLISTED_PAPER";
+  if (outcome === "POSTER") return "SHORTLISTED_POSTER";
+  return "REJECTED";
+}
+
+export function isOrganiserOutcome(value: string): value is OrganiserOutcome {
+  return value === "PAPER" || value === "POSTER" || value === "NOT_SELECTED";
+}
+
+/** What the participant receives. A rejection includes the organiser's reason. */
+export function participantDecisionMessage(outcome: OrganiserOutcome, comment: string): string {
+  const base = defaultStatusEmailMessage(organiserOutcomeStatus(outcome));
+  const extra = comment.trim();
+  if (!extra) return base;
+  if (outcome === "NOT_SELECTED") return `${base}\n\nReason: ${extra}`;
+  return `${base}\n\n${extra}`;
+}
+
 export function defaultStatusEmailMessage(status: ApplicationStatus): string {
   switch (status) {
     case "SHORTLISTED_PAPER":

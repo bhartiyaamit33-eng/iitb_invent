@@ -84,7 +84,6 @@ export default async function AdminApplicationDetailPage({
   const shortlistBlock = officialShortlistBlock({
     participationCategory: application.participationCategory,
     plagiarismStatus: application.plagiarismStatus,
-    reviews: application.reviews,
   });
   const reviewerSummary = shortlistSummary(application.reviews);
   const proforma = (await proformaSendStats([application.id])).get(application.id);
@@ -355,7 +354,20 @@ export default async function AdminApplicationDetailPage({
             </Panel>
           ) : null}
 
-          <Panel title="Decision">
+          <Panel
+            title="Decision"
+            note={
+              presenting ? (
+                <>
+                  The full reviews, Turnitin result, and the message the participant receives are on{" "}
+                  <Link className="adm-link" href="/admin/decisions">
+                    Decisions
+                  </Link>
+                  .
+                </>
+              ) : null
+            }
+          >
             {presenting && reviewerSummary ? (
               <p className="adm-hint" style={{ marginBottom: 12 }}>
                 Reviewer decisions: {reviewerSummary}.

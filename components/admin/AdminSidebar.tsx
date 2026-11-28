@@ -14,6 +14,7 @@ export function AdminSidebar({
   awaitingDecision,
   unconfirmedPayments,
   pendingReviews,
+  decisionsReady,
 }: {
   editionName: string | null;
   userName: string;
@@ -21,6 +22,7 @@ export function AdminSidebar({
   awaitingDecision: number;
   unconfirmedPayments: number;
   pendingReviews: number;
+  decisionsReady: number;
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -50,6 +52,12 @@ export function AdminSidebar({
           label: "Review load",
           count: pendingReviews,
           countLabel: "reviews still pending",
+        },
+        {
+          href: "/admin/decisions",
+          label: "Decisions",
+          count: decisionsReady,
+          countLabel: "submissions ready for a decision",
         },
         {
           href: "/admin/payments",

@@ -47,14 +47,9 @@ export async function reviewConferenceApplication(opts: {
 
   const alreadyOfficial = isOfficialShortlist(before.status);
   if (!alreadyOfficial && isOfficialShortlist(opts.status) && before.participationCategory !== "ATTENDEE") {
-    const reviews = await prisma.applicationReview.findMany({
-      where: { applicationId: before.id },
-      select: { status: true, decision: true },
-    });
     const block = officialShortlistBlock({
       participationCategory: before.participationCategory,
       plagiarismStatus: before.plagiarismStatus,
-      reviews,
     });
     if (block) throw new Error(block);
   }

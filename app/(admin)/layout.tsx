@@ -52,7 +52,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     where: { isCurrent: true },
     select: { id: true, name: true },
   });
-  const [awaitingDecision, unconfirmedPayments, pendingReviews] = await Promise.all([
+  const [awaitingDecision, unconfirmedPayments, pendingReviews, decisionsReady] = await Promise.all([
     edition
       ? prisma.conferenceApplication.count({
           where: { editionId: edition.id, status: "RECEIVED" },
@@ -66,6 +66,16 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           where: { application: { editionId: edition.id }, status: { not: "COMPLETED" } },
         })
       : 0,
+    edition
+      ? prisma.conferenceApplication.count({
+          where: {
+            editionId: edition.id,
+            status: "RECEIVED",
+            participationCategory: { not: "ATTENDEE" },
+            reviews: { some: { status: "COMPLETED" } },
+          },
+        })
+      : 0,
   ]);
 
   return (
@@ -77,6 +87,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
         awaitingDecision={awaitingDecision}
         unconfirmedPayments={unconfirmedPayments}
         pendingReviews={pendingReviews}
+        decisionsReady={decisionsReady}
       />
       <main className="adm-main" id="main">
         {children}

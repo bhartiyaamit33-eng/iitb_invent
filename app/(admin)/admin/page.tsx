@@ -194,13 +194,13 @@ export default async function AdminOverviewPage() {
     {
       n: turnitinPending,
       text: `${plural(turnitinPending, "reviewer shortlist")} still need a Turnitin check`,
-      href: "/admin/applications?view=reviewer-shortlist",
+      href: "/admin/decisions",
       cta: "Check",
     },
     {
       n: readyToConfirm,
       text: `${plural(readyToConfirm, "checked submission")} ready to officially shortlist`,
-      href: "/admin/applications?view=ready",
+      href: "/admin/decisions",
       cta: "Confirm",
     },
     {

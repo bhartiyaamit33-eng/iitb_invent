@@ -129,18 +129,17 @@ export function shortlistSummary(reviews: ReviewSlice[]): string | null {
 /**
  * Why an organiser cannot yet set Shortlisted: paper or Shortlisted: poster.
  * Attendee registrations skip this. Already-official shortlists are not re-checked here.
+ * Reviewer recommendations stay visible; the organiser makes the final call once Turnitin is recorded.
  */
 export function officialShortlistBlock(opts: {
   participationCategory: ParticipationCategory;
   plagiarismStatus: PlagiarismStatus;
-  reviews: ReviewSlice[];
+  /** Kept so older callers still typecheck. The organiser's shortlist now waits on Turnitin only. */
+  reviews?: ReviewSlice[];
 }): string | null {
   if (opts.participationCategory === "ATTENDEE") return null;
-  if (!reviewerShortlisted(opts.reviews)) {
-    return "A reviewer has to recommend acceptance before this can be officially shortlisted. Strong accept or Accept counts. Not my expertise does not. The author is not asked to pay until you confirm.";
-  }
   if (opts.plagiarismStatus === "NOT_CHECKED") {
-    return "Record the Turnitin check before officially shortlisting this submission.";
+    return "Record the Turnitin check before selecting this submission as a paper or a poster. The author is not asked to pay until you do.";
   }
   return null;
 }
