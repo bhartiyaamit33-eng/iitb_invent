@@ -19,7 +19,7 @@ export const metadata = pageMetadata({
   path: "/login",
 });
 
-type SearchParams = Promise<{ callbackUrl?: string; error?: string }>;
+type SearchParams = Promise<{ callbackUrl?: string; error?: string; passwordSet?: string }>;
 
 function safeCallback(raw: string | undefined): string {
   if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return SUBMIT_HREF;
@@ -110,10 +110,15 @@ export default async function LoginPage({
             already with the committee. An account is not a ticket to the event.
           </p>
           <p style={{ marginTop: 12, fontSize: 14.5, color: "var(--mute)", maxWidth: "46ch" }}>
-            Programme-committee reviewers sign in with the email and password sent to
-            them. That opens the submissions assigned for evaluation.
+            Programme-committee reviewers open the link sent to them, choose a password,
+            then sign in here. That opens the submissions assigned for evaluation.
           </p>
 
+          {params.passwordSet === "1" ? (
+            <p className="site-alert is-ok" style={{ marginTop: 24 }} role="status">
+              Password saved. Sign in with your email and the password you just chose.
+            </p>
+          ) : null}
           {params.error ? (
             <p className="site-alert is-error" style={{ marginTop: 24 }} role="alert">
               Invalid email or password. Try again.
