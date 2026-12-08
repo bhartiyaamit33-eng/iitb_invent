@@ -8,6 +8,7 @@ import "@/app/site.css";
 
 export const metadata = {
   ...noIndex,
+  referrer: "no-referrer" as const,
   title: "Choose a password",
   description: "Set the password for your IITB INV.ENT account.",
 };
@@ -55,10 +56,10 @@ export default async function SetPasswordPage({
           {!account ? (
             <>
               <p className="lead" style={{ marginTop: 18 }}>
-                This link is invalid or has expired. Ask the organisers for a new one.
+                This link is invalid or has expired. Request a new password reset link.
               </p>
               <p className="site-auth-foot">
-                <Link href="/login">Go to sign in</Link>
+                <Link href="/forgot-password">Request a new link</Link>{" · "}<Link href="/login">Go to sign in</Link>
               </p>
             </>
           ) : (
@@ -74,7 +75,7 @@ export default async function SetPasswordPage({
               ) : null}
               {params.error === "short" ? (
                 <p className="site-alert is-error" style={{ marginTop: 24 }} role="alert">
-                  Use at least 8 characters.
+                  Use at least 8 characters and at most 72 UTF-8 bytes.
                 </p>
               ) : null}
               <form action={setPasswordAction} className="site-auth-form">
@@ -90,7 +91,7 @@ export default async function SetPasswordPage({
                     className="site-input"
                     data-testid="set-password"
                   />
-                  <span className="hint">At least 8 characters.</span>
+                  <span className="hint">At least 8 characters (maximum 72 UTF-8 bytes).</span>
                 </label>
                 <label className="site-field">
                   <span className="label">Confirm password</span>
