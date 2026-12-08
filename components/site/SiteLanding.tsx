@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { LogoReel, LogoWall } from "./LogoWall";
 import { PhotoLanes } from "./PhotoLanes";
-import { InventMark } from "./InventMark";
+import { withBasePath } from "@/lib/base-path";
 import { CtaOrbits, IntersectField, LineIcon, NavyGeometry } from "./decor";
 import { REGISTRATION_STATUS_NOTE, submitHrefFor, type LandingStat } from "@/lib/landing";
 import {
@@ -40,22 +40,11 @@ export function SiteLanding({
           </b>
         </p>
         <div className="landing-hero-copy">
-          <div className="hero-presents">
-            <Image
-              className="hero-presents-dsse"
-              src="/assets/dsse-wordmark.png"
-              alt="Desai Sethi School of Entrepreneurship"
-              width={1600}
-              height={320}
-              sizes="400px"
-              priority
-            />
-            <span>presents</span>
+          <div className="mb-5 flex items-center justify-center gap-4">
+            <Image src={withBasePath("/assets/dsse-wordmark.png")} alt="Desai Sethi School of Entrepreneurship" width={320} height={64} className="h-auto w-[min(62vw,280px)]" />
+            <Image src={withBasePath("/assets/iitb-logo.png")} alt="IIT Bombay" width={52} height={51} className="h-auto w-11" />
           </div>
-          <p className="hero-lockup">
-            <span className="hero-institute">IIT Bombay</span>
-            <InventMark className="hero-lockup-mark" />
-          </p>
+          <Image src={withBasePath("/assets/groww-foundation-presents-iit-bombay-invent.png")} alt="Groww Foundation presents IIT Bombay INV.ENT" width={864} height={364} className="mx-auto mb-6 h-auto w-full max-w-md" priority data-testid="conference-sponsor-logo" />
           <h1 id="hero-heading">
             {HERO_HEADLINE_LEAD}
             <span className="accent">{HERO_HEADLINE_ACCENT}</span>

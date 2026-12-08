@@ -1,3 +1,4 @@
+import { conferenceWorkshops } from "@/lib/participant-plans";
 import { SessionFormat } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { istDayHeading, istTime, plural } from "@/lib/admin/format";
@@ -45,6 +46,13 @@ function FormatSelect({ value }: { value: SessionFormat }) {
   );
 }
 
+function WorkshopSelect({ value }: { value?: string | null }) {
+  return <label className="adm-field"><span className="adm-label">Dashboard workshop</span>
+    <select className="adm-select" name="workshopKey" defaultValue={value ?? ""}>
+      <option value="">None</option>{conferenceWorkshops.map(w => <option key={w.slug} value={w.slug}>{w.title}</option>)}
+    </select></label>;
+}
+
 export default async function AdminSessionsPage() {
   const edition = await prisma.edition.findFirst({ where: { isCurrent: true } });
   const sessions = edition
@@ -85,6 +93,7 @@ export default async function AdminSessionsPage() {
                 <span className="adm-label">Format</span>
                 <FormatSelect value="NETWORKING" />
               </label>
+              <WorkshopSelect />
               <label className="adm-field">
                 <span className="adm-label">Room</span>
                 <input name="room" defaultValue="DSSE Building" className="adm-input" />
@@ -151,6 +160,7 @@ export default async function AdminSessionsPage() {
                             <span className="adm-label">Format</span>
                             <FormatSelect value={s.format} />
                           </label>
+                          <WorkshopSelect value={s.workshopKey} />
                           <label className="adm-field">
                             <span className="adm-label">Order within the time slot</span>
                             <input name="sortOrder" type="number" defaultValue={s.sortOrder} className="adm-input" />
