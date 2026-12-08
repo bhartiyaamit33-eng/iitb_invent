@@ -472,6 +472,7 @@ export function presentationDecisionEmail(opts: {
     subheading("Fees and RSVP confirmation"),
     para(escapeHtml(letter.confirmation)),
     button(dashboard, "Open my conference dashboard"),
+    para("All participants must arrange and pay for their own accommodation. The conference does not provide accommodation."),
     para(link(hotels, "Recommended off-campus accommodation")),
     para(escapeHtml(letter.certificates)),
     para("Warm regards,<br/><strong>IIT Bombay INV.ENT</strong>"),
@@ -482,6 +483,7 @@ export function presentationDecisionEmail(opts: {
     ...(opts.isPhdScholar ? ["ServiceSetu Research Travel Grant", grant, grantUrl, provider] : []),
     "Fees and RSVP confirmation", letter.confirmation,
     `Open my conference dashboard: ${dashboard}`, `If the button does not work, open this link: ${dashboard}`,
+    "All participants must arrange and pay for their own accommodation. The conference does not provide accommodation.",
     `Recommended off-campus accommodation: ${hotels}`, letter.certificates, `Warm regards,\n${EMAIL_BRAND}`,
     VENUE, `Questions? Write to ${SUPPORT}. This is an automated message.`, "iitbinvent.com",
   ].filter(Boolean).join("\n\n");
