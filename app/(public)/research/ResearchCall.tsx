@@ -31,7 +31,6 @@ import {
   EVENT_DATES,
   RESEARCH_HIGHLIGHTS,
   RESEARCH_TRACKS,
-  TRAVEL_GRANT,
 } from "@/lib/site-content";
 
 const TRACK_ICONS: Record<string, LineIconName> = {
@@ -281,20 +280,12 @@ export function ResearchCall({
           <p className="site-kicker">Before you travel</p>
           <h2 id="stay-heading">Stay at IIT Bombay</h2>
           <p className="lead">{ACCOMMODATION_INTRO}</p>
-          <p className="lead">
-            Eligible full-time PhD and FPM scholars can also apply to the{" "}
-            {TRAVEL_GRANT.name} for up to {TRAVEL_GRANT.amount} toward presenting.
-            The grant is reviewed separately from conference acceptance.
-          </p>
           <div className="cta-row" style={{ justifyContent: "flex-start" }}>
             <Link className="site-btn site-btn-ghost" href="/accommodation">
               Accommodation →
             </Link>
             <Link className="site-btn site-btn-ghost" href="/travel">
               Getting to campus
-            </Link>
-            <Link className="site-btn site-btn-ghost" href="/travel#grant">
-              Travel grant
             </Link>
           </div>
         </div>

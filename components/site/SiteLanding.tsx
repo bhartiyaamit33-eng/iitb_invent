@@ -14,7 +14,6 @@ import {
   HOME_BRIDGE,
   HOME_QUOTE,
   PARTNERS,
-  TRAVEL_GRANT,
 } from "@/lib/site-content";
 
 export function SiteLanding({
@@ -160,15 +159,11 @@ export function SiteLanding({
               </p>
               <Link href="/sponsors#journals">How submission works →</Link>
             </article>
-            <article data-testid="landing-travel-grant">
-              <p className="site-kicker is-blue">Travel support</p>
-              <h3>Up to {TRAVEL_GRANT.amount} to present</h3>
-              <p>
-                {TRAVEL_GRANT.partner} offers travel support for eligible full-time PhD
-                and FPM scholars at recognised Indian institutions. The grant is
-                awarded by application, not with conference acceptance.
-              </p>
-              <Link href="/travel#grant">Grant details →</Link>
+            <article>
+              <p className="site-kicker is-blue">30 January</p>
+              <h3>Gala dinner and networking</h3>
+              <p>Continue the day’s conversations over dinner with researchers, founders and fellow presenters. Dinner is included with conference registration.</p>
+              <Link href={registerHref}>Confirm your attendance →</Link>
             </article>
           </div>
         </div>

@@ -1,8 +1,8 @@
 import type { ApplicationPaymentStatus, ApplicationStatus, ProfessionalCategory } from "@prisma/client";
 
 export const conferenceWorkshops = [
-  { slug: "research-paper-development", title: "Developing a research paper" },
-  { slug: "teaching-entrepreneurship", title: "Teaching entrepreneurship" },
+  { slug: "research-paper-development", title: "Paper Development Workshop", time: "9:30 am–12:30 pm IST", faculty: "Prof. Kirankumar Momaya and Prof. Snehal Awate" },
+  { slug: "teaching-entrepreneurship", title: "Teaching Entrepreneurship Workshop", time: "2:00–4:00 pm IST", faculty: "Prof. Sankalp Pratap" },
 ] as const;
 
 export function hostelEligible(category: ProfessionalCategory) {
