@@ -597,6 +597,79 @@ ${textFooter()}`;
   return { subject, html, text };
 }
 
+export type ParticipationConfirmationDetails = {
+  conferenceId: string | null;
+  plansSaved: boolean;
+  workshopChoices: string[];
+  galaDinner: boolean;
+};
+
+const PARTICIPATION_SUBJECT = "Participation Confirmed | IIT Bombay INV.ENT 2027";
+const PARTICIPATION_THANKS = "Thank you for confirming your participation in IIT Bombay INV.ENT 2027, presented by Groww Foundation.";
+const PARTICIPATION_WELCOME = "We are delighted to welcome you to IIT Bombay for an enriching experience of academic discussions, collaborative learning and meaningful networking.";
+const AGENDA_COPY = "Explore the conference programme, sessions, workshops and networking opportunities to plan your participation.";
+const ACCOMMODATION_COPY = "Participants are requested to make their own accommodation arrangements. For your convenience, we have compiled a list of recommended accommodation options on our conference website. We encourage you to make your bookings well in advance.";
+
+function participationRows(p: ParticipationConfirmationDetails) {
+  const answer = (selected: boolean) => p.plansSaved ? (selected ? "Yes" : "No") : "Not yet selected";
+  return [
+    { label: "Paper Development Workshop", value: answer(p.workshopChoices.includes("research-paper-development")) },
+    { label: "Teaching Workshop", value: answer(p.workshopChoices.includes("teaching-entrepreneurship")) },
+    { label: "Gala Dinner & Networking", value: answer(p.galaDinner) },
+  ];
+}
+
+function confirmationSectionsHtml(p: ParticipationConfirmationDetails): string {
+  const origin = siteOrigin();
+  return [
+    subheading("Your Selected Activities"),
+    details(participationRows(p)),
+    p.plansSaved ? "" : para("Please complete your activity preferences in your participant dashboard."),
+    subheading("Conference Agenda"),
+    para(AGENDA_COPY),
+    button(origin + "/programme", "View Conference Agenda", false),
+    subheading("Accommodation"),
+    para(ACCOMMODATION_COPY),
+    button(origin + "/accommodation", "View Recommended Accommodation", false),
+    subheading("Participant Dashboard"),
+    para("Access your registration details, activity preferences and important conference updates."),
+    button(origin + "/dashboard", "Access Your Dashboard", false),
+    para("Please retain your Conference ID for future correspondence and conference check-in."),
+    para("We look forward to welcoming you to IIT Bombay!"),
+    para("Warm regards,<br/><strong>Organising Committee</strong><br/>IIT Bombay INV.ENT 2027<br/>Desai Sethi School of Entrepreneurship<br/>Indian Institute of Technology Bombay"),
+  ].join("");
+}
+
+function confirmationSectionsText(p: ParticipationConfirmationDetails): string {
+  const origin = siteOrigin();
+  return [
+    "YOUR SELECTED ACTIVITIES",
+    ...participationRows(p).map(r => r.label + ": " + r.value),
+    p.plansSaved ? "" : "Please complete your activity preferences in your participant dashboard.",
+    "",
+    "CONFERENCE AGENDA",
+    AGENDA_COPY,
+    origin + "/programme",
+    "",
+    "ACCOMMODATION",
+    ACCOMMODATION_COPY,
+    origin + "/accommodation",
+    "",
+    "PARTICIPANT DASHBOARD",
+    "Access your registration details, activity preferences and important conference updates.",
+    origin + "/dashboard",
+    "",
+    "Please retain your Conference ID for future correspondence and conference check-in.",
+    "We look forward to welcoming you to IIT Bombay!",
+    "",
+    "Warm regards,",
+    "Organising Committee",
+    "IIT Bombay INV.ENT 2027",
+    "Desai Sethi School of Entrepreneurship",
+    "Indian Institute of Technology Bombay",
+  ].join("\n");
+}
+
 export function paymentReceiptEmail(opts: {
   name: string;
   payerId: string;
@@ -607,8 +680,10 @@ export function paymentReceiptEmail(opts: {
   bankRef: string;
   paidOn: string;
   payUrl: string;
+  participation?: ParticipationConfirmationDetails;
 }): Email {
-  const subject = `Payment received · ${EMAIL_BRAND}`;
+  const confirmation = opts.participation;
+  const subject = confirmation ? PARTICIPATION_SUBJECT : `Payment received · ${EMAIL_BRAND}`;
   const rows = [
     { label: "Received from", value: opts.name },
     { label: "Registration ID", value: opts.payerId },
@@ -618,25 +693,26 @@ export function paymentReceiptEmail(opts: {
     { label: "Paid on", value: blank(opts.paidOn) },
   ];
   const html = layout(
-    `We received ${opts.amountLabel}. Your place is confirmed.`,
-    `${label("Paid", "good")}
-     ${heading("Payment received")}
-     ${para(`Hi ${escapeHtml(opts.name)},`)}
+    confirmation ? `We received ${opts.amountLabel}. Your place is confirmed.` : `We received ${opts.amountLabel}.`,
+    `${label(confirmation ? "Confirmed" : "Paid", "good")}
+     ${heading(confirmation ? "Participation confirmed" : "Payment received")}
+     ${para(`${confirmation ? "Dear" : "Hi"} ${escapeHtml(opts.name)},`)}
+     ${confirmation ? `${para(PARTICIPATION_THANKS)}${para(PARTICIPATION_WELCOME)}${subheading("Your Registration Details")}${details([{ label: "Participant Name", value: opts.name }, { label: "Conference ID", value: confirmation.conferenceId ?? "Not yet assigned" }, { label: "Registration Status", value: "Confirmed" }])}${subheading("Payment receipt")}` : ""}
      ${para(`We have received your registration fee for ${escapeHtml(EMAIL_BRAND)} through IIT Bombay OnlinePay. Keep this email as your payment receipt.`)}
      ${details(rows)}
      ${para(receiptNote(opts.fee), `margin-top:-12px;font-size:12.5px;color:${C.mute};`)}
-     ${button(`${siteOrigin()}/dashboard`, "View your ticket", false)}
-     ${para(`Your payment details are also on your ${link(opts.payUrl, "payment page")}.`, "font-size:14px;")}`,
+     ${para(`Your payment details are also on your ${link(opts.payUrl, "payment page")}.`, "font-size:14px;")}
+     ${confirmation ? confirmationSectionsHtml(confirmation) : button(`${siteOrigin()}/dashboard`, "Access Your Dashboard", false)}`,
   );
-  const text = `Hi ${opts.name},
+  const text = `${confirmation ? "Dear" : "Hi"} ${opts.name},
 
-We have received your registration fee for ${EMAIL_BRAND} through IIT Bombay OnlinePay. Keep this email as your payment receipt.
+${confirmation ? `${PARTICIPATION_THANKS}\n\n${PARTICIPATION_WELCOME}\n\nParticipant Name: ${opts.name}\nConference ID: ${confirmation.conferenceId ?? "Not yet assigned"}\nRegistration Status: Confirmed\n\nPAYMENT RECEIPT\n` : ""}We have received your registration fee for ${EMAIL_BRAND} through IIT Bombay OnlinePay. Keep this email as your payment receipt.
 
 ${rows.map((r) => `${r.label}: ${r.value}`).join("\n")}
 (${receiptNote(opts.fee)})
 
-Your ticket: ${siteOrigin()}/dashboard
 Payment page: ${opts.payUrl}
+${confirmation ? `\n${confirmationSectionsText(confirmation)}` : `Dashboard: ${siteOrigin()}/dashboard`}
 
 ${textFooter()}`;
   return { subject, html, text };
@@ -670,10 +746,17 @@ export function registrationConfirmedEmail(opts: {
   ticketCode: string;
   eventDate: string;
   payment?: PaymentReceiptDetails;
+  participation?: ParticipationConfirmationDetails;
 }): Email {
-  const subject = `You're registered · ${EMAIL_BRAND}`;
+  const confirmation = opts.payment ? opts.participation : undefined;
+  const subject = confirmation ? PARTICIPATION_SUBJECT : `You're registered · ${EMAIL_BRAND}`;
   const pay = opts.payment;
   const ticketRows = [
+    ...(confirmation ? [
+      { label: "Participant Name", value: opts.name },
+      { label: "Conference ID", value: confirmation.conferenceId ?? opts.ticketCode, strong: true },
+      { label: "Registration Status", value: "Confirmed" },
+    ] : []),
     { label: "Ticket code", value: opts.ticketCode, strong: true },
     { label: "Dates", value: EVENT_DATES },
     { label: "Venue", value: VENUE },
@@ -693,8 +776,9 @@ export function registrationConfirmedEmail(opts: {
       ? `Your ticket code is ${opts.ticketCode}. We received ${pay.amountLabel}.`
       : `Your ticket code is ${opts.ticketCode}.`,
     `${label("Confirmed", "good")}
-     ${heading("You're registered")}
-     ${para(`Hi ${escapeHtml(opts.name)},`)}
+     ${heading(confirmation ? "Participation confirmed" : "You're registered")}
+     ${para(`${confirmation ? "Dear" : "Hi"} ${escapeHtml(opts.name)},`)}
+     ${confirmation ? `${para(PARTICIPATION_THANKS)}${para(PARTICIPATION_WELCOME)}${subheading("Your Registration Details")}` : ""}
      ${para(`Your place at ${escapeHtml(EMAIL_BRAND)} is confirmed. Show the QR code on your dashboard at the entrance.`)}
      ${details(ticketRows)}
      ${
@@ -705,13 +789,12 @@ export function registrationConfirmedEmail(opts: {
      ${para(receiptNote(pay.fee), `margin-top:-12px;font-size:12.5px;color:${C.mute};`)}`
          : ""
      }
-     ${button(`${siteOrigin()}/dashboard`, "View your ticket", false)}
      ${pay ? para(`Your payment details are also on your ${link(pay.payUrl, "payment page")}.`, "font-size:14px;") : ""}
-     ${para("We will write with the final programme and travel details closer to the conference.", "font-size:14px;")}`,
+     ${confirmation ? confirmationSectionsHtml(confirmation) : `${button(`${siteOrigin()}/dashboard`, "View your ticket", false)}${para("We will write with the final programme and travel details closer to the conference.", "font-size:14px;")}`}`,
   );
-  const text = `Hi ${opts.name},
+  const text = `${confirmation ? "Dear" : "Hi"} ${opts.name},
 
-Your place at ${EMAIL_BRAND} is confirmed. Show the QR code on your dashboard at the entrance.
+${confirmation ? `${PARTICIPATION_THANKS}\n\n${PARTICIPATION_WELCOME}\n\n` : ""}Your place at ${EMAIL_BRAND} is confirmed. Show the QR code on your dashboard at the entrance.
 
 ${ticketRows.map((r) => `${r.label}: ${r.value}`).join("\n")}
 ${
@@ -726,7 +809,7 @@ ${paymentRows.map((r) => `${r.label}: ${r.value}`).join("\n")}
     : ""
 }
 Your ticket: ${siteOrigin()}/dashboard${pay ? `\nPayment page: ${pay.payUrl}` : ""}
-
+${confirmation ? `\n${confirmationSectionsText(confirmation)}\n` : ""}
 ${textFooter()}`;
   return { subject, html, text };
 }
