@@ -12,12 +12,8 @@ import { TicketQr } from "@/components/TicketQr";
 import { formatIstRange } from "@/lib/editions";
 import { getNextForUser } from "@/lib/live";
 import { ticketBadgeUrl } from "@/lib/ticket";
-import { ConferenceStatusCard } from "@/components/conference/ConferenceStatusCard";
-import { DeleteMyApplicationForm } from "@/components/conference/DeleteMyApplicationForm";
-import { NotificationsPanel } from "@/components/dashboard/NotificationsPanel";
 import { ensureApplicationNumbers } from "@/lib/application-number";
 import {
-  applicationFeeDue,
   applicationGrantsTicket,
   issueEventTicketForApplication,
 } from "@/lib/conference-access";
@@ -63,17 +59,6 @@ export default async function DashboardPage({
   const registration = await prisma.registration.findFirst({
     where: { userId: user.id, edition: { isCurrent: true } },
     include: { edition: true },
-  });
-  const notices = await prisma.userNotification.findMany({
-    where: {
-      userId: user.id,
-      // One row was created for every assignment, so a reviewer's inbox
-      // filled with duplicates. The review load above is the record of
-      // what is allotted and what is still pending.
-      title: { not: "New research review assigned" },
-    },
-    orderBy: [{ createdAt: "desc" }],
-    take: 8,
   });
 
   const ticketReady = Boolean(
@@ -168,17 +153,6 @@ export default async function DashboardPage({
       ) : null}
 
       {application && (!registration || registration.edition.endsAt > now) && <ParticipantPlans app={application} error={params.plansError} saved={params.plansSaved} />}
-      <NotificationsPanel
-        notices={notices.map((n) => ({
-          id: n.id,
-          title: n.title,
-          body: n.body,
-          href: n.href,
-          paymentHistory: /^\/(?:conference|colloquium)\/pay\//.test(n.href ?? ""),
-          readAt: n.readAt ? n.readAt.toISOString() : null,
-          createdAt: n.createdAt.toISOString(),
-        }))}
-      />
 
       {nextRsvp?.session ? (
         <p className="mt-4 rounded-lg border border-teal/30 bg-white px-4 py-3 text-sm text-ink-soft">
@@ -190,49 +164,7 @@ export default async function DashboardPage({
       ) : null}
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
-        <div
-          className={`rounded-xl border bg-white p-5 sm:col-span-2 ${
-            application && applicationFeeDue(application)
-              ? "border-ent"
-              : "border-line"
-          }`}
-          data-testid="conference-dashboard-card"
-        >
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-mute">
-            Registration
-          </p>
-          {application ? (
-            <>
-              <ConferenceStatusCard
-                applicationNumber={application.applicationNumber}
-                status={application.status}
-                participationCategory={application.participationCategory}
-                participationOther={application.participationOther}
-                paperTitle={application.paperTitle}
-                paymentStatus={application.paymentStatus}
-                paymentAmountPaise={application.paymentAmountPaise}
-                paymentToken={application.paymentToken}
-              />
-              <DeleteMyApplicationForm
-                id={application.id}
-                name={application.name}
-              />
-            </>
-          ) : (
-            <>
-              <p className="mt-2 text-sm text-ink-soft">
-                The call for papers is closed. Register as a general attendee
-                and pay. Your ticket follows payment.
-              </p>
-              <Link
-                href="/register"
-                className="mt-3 inline-block text-sm font-semibold text-teal-deep underline-offset-2 hover:underline"
-              >
-                Complete registration →
-              </Link>
-            </>
-          )}
-        </div>
+        {!application && !showReviewLoad ? <div className="rounded-xl border border-line bg-white p-5 sm:col-span-2"><Link href="/register" className="font-semibold text-teal-deep underline">Register as an attendee →</Link></div> : null}
         <div className="rounded-xl border border-line bg-white p-5">
           <p className="text-xs font-semibold uppercase tracking-[0.12em] text-mute">
             Profile
