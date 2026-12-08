@@ -19,7 +19,7 @@ import {
 export const metadata = pageMetadata({
   title: "Accommodation",
   description:
-    "Where to stay for IITB INV.ENT 2027: complimentary hostel stays for eligible attendees and presenters, and partner rates at Anantha Hotels in Bhandup West. 30-31 January 2027.",
+    "Where to stay for IITB INV.ENT 2027: independently arranged accommodation and partner rates at Anantha Hotels in Bhandup West. 30-31 January 2027.",
   path: "/accommodation",
 });
 
@@ -43,14 +43,9 @@ export default function AccommodationPage() {
         meta={[`Conference · ${EVENT_DATES}`, `Venue · ${VENUE.formatted}`]}
       />
 
-      <section className="site-section is-tight"><div className="site-shell">
-        <h2>Complimentary hostel accommodation</h2>
-        <p className="lead">If you would like a room, select the hostel option in your conference dashboard before paying your registration fee. The organisers will review your request after payment and confirm your room separately, subject to availability.</p>
-        <Link className="site-btn" href="/dashboard#conference-plans">Request hostel accommodation</Link>
-      </div></section>
-      <section className="site-section is-rule" id="partner-hotels"><div className="site-shell">
+      <section className="site-section is-tight" id="partner-hotels"><div className="site-shell">
         <h2>Partner hotels</h2>
-        <p className="lead">If you’re arranging your own stay, book directly with the hotel and ask for the IIT Bombay INV.ENT rate.</p>
+        <p className="lead">Book directly with the hotel and ask for the IIT Bombay INV.ENT rate. Room availability and payment are handled by the hotel.</p>
         <h3>{ANANTHA_HOTEL.property}</h3>
         <p>{ANANTHA_HOTEL.address.join(", ")}</p>
         <p>Reservations: {ANANTHA_HOTEL.contactName} · {ANANTHA_HOTEL.phones.map(phone => <a key={phone.tel} href={`tel:${phone.tel}`}>{phone.display} </a>)}</p>
@@ -79,14 +74,14 @@ export default function AccommodationPage() {
 
       <section className="site-section is-blue" aria-labelledby="ask-heading">
         <div className="site-shell" style={{ position: "relative" }}>
-          <h2 id="ask-heading">Ask about a room.</h2>
+          <h2 id="ask-heading">Accommodation enquiries.</h2>
           <p className="lead">
-            For a question about your hostel request, include your name and registration number.
+            For questions about the venue or recommended hotels, contact the conference team. Please contact the hotel directly for reservations.
           </p>
           <div className="cta-row">
             <a
               className="site-btn site-btn-white"
-              href={`mailto:${CONFERENCE_EMAIL}?subject=${encodeURIComponent("Accommodation request · IITB INV.ENT 2027")}`}
+              href={`mailto:${CONFERENCE_EMAIL}?subject=${encodeURIComponent("Accommodation enquiry · IITB INV.ENT 2027")}`}
               data-testid="accommodation-mail-cta"
             >
               {CONFERENCE_EMAIL} →
