@@ -1,0 +1,32 @@
+.agenda { min-width: 0; }
+.intro { max-width: 72ch; font-size: 1.0625rem; line-height: 1.7; color: var(--ink); }
+.dayNav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 28px 0 20px; }
+.dayNav a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; border: 1px solid var(--rule); padding: 16px; color: var(--navy); text-decoration: none; min-height: 76px; }
+.dayNav a:hover, .dayNav a:focus-visible { border-color: var(--blue); }
+.dayNav a:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.dayNav a strong { font-size: 1.125rem; }
+.dayNav a span:nth-child(2) { grid-column: 1; font-size: .9375rem; color: var(--ink); }
+.dayNav a span:last-child { grid-column: 2; grid-row: 1 / span 2; font-size: 1.25rem; }
+.timezone { font-size: .9375rem; color: var(--ink-soft); margin: 0 0 24px; }
+.day { scroll-margin-top: 120px; margin-bottom: 52px; }
+.dayHeader { border-top: 2px solid var(--navy); padding: 24px 0 20px; }
+.dayHeader h3 { color: var(--navy); font-size: clamp(1.65rem, 3.5vw, 2.5rem); line-height: 1.2; margin: 8px 0 0; overflow-wrap: anywhere; }
+.schedule { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+.session { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); gap: 24px; padding: 20px 0; border-bottom: 1px solid var(--rule); }
+.time { font-size: 1rem; line-height: 1.5; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--navy); }
+.sessionBody { min-width: 0; overflow-wrap: anywhere; }
+.sessionBody h4, .detail h4 { font-size: 1.125rem; line-height: 1.4; font-weight: 600; color: var(--navy); margin: 0; }
+.sessionBody p, .detail p { font-size: 1rem; line-height: 1.65; color: var(--ink); margin: 6px 0 0; }
+.details { display: grid; gap: 16px; margin-top: 24px; }
+.detail { min-width: 0; border: 1px solid var(--rule); padding: clamp(16px, 3vw, 28px); overflow-wrap: anywhere; }
+.detail h4 { font-size: 1.25rem; margin-bottom: 10px; }
+.detail p + p { margin-top: 12px; }
+.themes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 28px; padding-left: 1.2rem; margin: 16px 0; font-size: 1rem; line-height: 1.5; color: var(--ink); }
+@media (max-width: 640px) {
+  .dayNav, .themes { grid-template-columns: minmax(0, 1fr); }
+  .dayNav { gap: 8px; margin-top: 20px; }
+  .session { grid-template-columns: minmax(0, 1fr); gap: 5px; padding: 16px 0; }
+  .day { margin-bottom: 36px; }
+  .dayHeader { padding: 20px 0 16px; }
+  .sessionBody h4 { font-size: 1.0625rem; }
+}
