@@ -54,7 +54,7 @@ export async function createPasswordResetToken(email: string): Promise<string | 
   const normalized = email.trim().toLowerCase();
   const identifier = RESET_PREFIX + normalized;
   return prisma.$transaction(async tx => {
-    await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${identifier}))::text`;
+    await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${identifier}))`;
     const existing = await tx.verificationToken.findFirst({ where: { identifier, expires: { gt: new Date(Date.now() + RESET_TTL_MS - RESET_COOLDOWN_MS) } } });
     if (existing) return null;
     const user = await tx.user.findUnique({ where: { email: normalized }, select: { deletedAt: true } });
@@ -116,7 +116,7 @@ export async function consumePasswordSetupToken(
   const passwordHash = await bcrypt.hash(password, 12);
   const consumed = await prisma.$transaction(async tx => {
     // Serialize setup and reset consumption for the same account.
-    await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${RESET_PREFIX + email}))::text`;
+    await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${RESET_PREFIX + email}))`;
     const claimed = await tx.verificationToken.deleteMany({ where: { token: row.token, identifier: row.identifier, expires: { gt: new Date() } } });
     if (claimed.count !== 1) return false;
     const updated = await tx.user.updateMany({
@@ -135,7 +135,7 @@ export async function consumePasswordSetupToken(
     entityType: "User",
     entityId: user.id,
     after: { email },
-  });
+  }).catch(() => console.error("[auth] password change audit failed"));
 
   return { ok: true };
 }
