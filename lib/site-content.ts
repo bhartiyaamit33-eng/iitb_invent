@@ -284,7 +284,7 @@ export const RESEARCH_HIGHLIGHTS = [
 /* ── Accommodation ───────────────────────────────────────────────────────── */
 
 export const ACCOMMODATION_INTRO =
-  "Students and PhD scholars registering for IIT Bombay INV.ENT can apply for free hostel accommodation through their dashboard. Other participants should arrange their own stay.";
+  "Conference attendees, including those joining without a presentation, can request a complimentary hostel stay. Student and PhD paper or poster presenters can also apply. Faculty members arrange and pay for their own accommodation. Other presenters can book directly with a partner hotel or choose their own stay.";
 
 /** Off-campus partner hotel. Rates are the discounted "Your Rate" from Anantha, single / double. */
 export const ANANTHA_HOTEL = {

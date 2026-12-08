@@ -5,8 +5,9 @@ export const conferenceWorkshops = [
   { slug: "teaching-entrepreneurship", title: "Teaching Entrepreneurship Workshop", time: "2:00–4:00 pm IST", faculty: "Prof. Sankalp Pratap" },
 ] as const;
 
-export function hostelEligible(category: ProfessionalCategory) {
-  return category === "STUDENT" || category === "PHD_SCHOLAR";
+export function hostelEligible(category: ProfessionalCategory, status: ApplicationStatus) {
+  if (category === "PROFESSOR") return false;
+  return category === "STUDENT" || category === "PHD_SCHOLAR" || status === "ATTENDEE" || status === "REJECTED";
 }
 
 export function presenterFormat(status: ApplicationStatus) {
