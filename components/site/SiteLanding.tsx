@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { LogoReel, LogoWall } from "./LogoWall";
 import { PhotoLanes } from "./PhotoLanes";
-import { InventMark } from "./InventMark";
+import { withBasePath } from "@/lib/base-path";
 import { CtaOrbits, IntersectField, LineIcon, NavyGeometry } from "./decor";
 import { REGISTRATION_STATUS_NOTE, submitHrefFor, type LandingStat } from "@/lib/landing";
 import {
@@ -14,7 +14,6 @@ import {
   HOME_BRIDGE,
   HOME_QUOTE,
   PARTNERS,
-  TRAVEL_GRANT,
 } from "@/lib/site-content";
 
 export function SiteLanding({
@@ -40,22 +39,7 @@ export function SiteLanding({
           </b>
         </p>
         <div className="landing-hero-copy">
-          <div className="hero-presents">
-            <Image
-              className="hero-presents-dsse"
-              src="/assets/dsse-wordmark.png"
-              alt="Desai Sethi School of Entrepreneurship"
-              width={1600}
-              height={320}
-              sizes="400px"
-              priority
-            />
-            <span>presents</span>
-          </div>
-          <p className="hero-lockup">
-            <span className="hero-institute">IIT Bombay</span>
-            <InventMark className="hero-lockup-mark" />
-          </p>
+          <Image src={withBasePath("/assets/iitb-invent-sponsored.png")} alt="Groww Foundation presents IIT Bombay INV.ENT, organised by DSSE, IIT Bombay" width={2700} height={846} sizes="(max-width: 640px) 90vw, 576px" className="mx-auto mb-6 h-auto w-full max-w-xl" priority data-testid="conference-sponsor-logo" />
           <h1 id="hero-heading">
             {HERO_HEADLINE_LEAD}
             <span className="accent">{HERO_HEADLINE_ACCENT}</span>
@@ -171,15 +155,11 @@ export function SiteLanding({
               </p>
               <Link href="/sponsors#journals">How submission works →</Link>
             </article>
-            <article data-testid="landing-travel-grant">
-              <p className="site-kicker is-blue">Travel support</p>
-              <h3>Up to {TRAVEL_GRANT.amount} to present</h3>
-              <p>
-                {TRAVEL_GRANT.partner} offers travel support for eligible full-time PhD
-                and FPM scholars at recognised Indian institutions. The grant is
-                awarded by application, not with conference acceptance.
-              </p>
-              <Link href="/travel#grant">Grant details →</Link>
+            <article>
+              <p className="site-kicker is-blue">30 January</p>
+              <h3>Gala dinner and networking</h3>
+              <p>Continue the day’s conversations over dinner with researchers, founders and fellow presenters. Dinner is included with conference registration.</p>
+              <Link href={registerHref}>Confirm your attendance →</Link>
             </article>
           </div>
         </div>

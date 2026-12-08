@@ -98,6 +98,7 @@ export async function reviewConferenceApplication(opts: {
   const statusLabel = applicationStatusLabel(after.status);
   const amountLabel = `${formatInrFromPaise(withGstPaise(after.paymentAmountPaise))} (including ${GST_PERCENT}% GST)`;
   const message = opts.message.trim();
+  const presenter = after.status === "SHORTLISTED_PAPER" || after.status === "SHORTLISTED_POSTER" ? after.status : undefined;
 
   // Dashboard notice always — email is best-effort and may fail (SES, keys).
   await notifyApplicationStatus({
@@ -120,7 +121,7 @@ export async function reviewConferenceApplication(opts: {
   // Selected and owing the fee: the email is the proforma invoice, carrying
   // the organisers' message, so the applicant has one thing to act on.
   if (paymentDue) {
-    const proforma = await sendProformaInvoice(after.id, { message });
+    const proforma = await sendProformaInvoice(after.id, { message, decision: presenter });
     return proforma.ok
       ? { emailSent: true, paymentUrl }
       : { emailSent: false, emailError: proforma.error, paymentUrl };
@@ -128,6 +129,8 @@ export async function reviewConferenceApplication(opts: {
 
   const mail = await sendConferenceStatusUpdate({
     to: after.email,
+    decision: presenter ?? (after.status === "REJECTED" && after.participationCategory !== "ATTENDEE" ? "REJECTED" : undefined),
+    settled: keepPaid,
     name: after.name,
     statusLabel,
     message,

@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { conferenceWorkshops } from "@/lib/participant-plans";
 import { SessionFormat } from "@prisma/client";
 import { getCurrentUser } from "@/lib/auth/session";
 import { requireAdmin } from "@/lib/auth/roles";
@@ -20,6 +21,15 @@ function parseIstDate(raw: string): Date {
 async function actor() {
   const user = await getCurrentUser();
   return requireAdmin(user);
+}
+
+function workshopKey(form: FormData) {
+  const key = String(form.get("workshopKey") ?? "");
+  if (!key) return null;
+  if (form.get("format") !== "WORKSHOP" || !conferenceWorkshops.some(w => w.slug === key)) {
+    throw new Error("Choose Workshop as the session format to link a dashboard workshop.");
+  }
+  return key;
 }
 
 export async function updateSessionAction(formData: FormData) {
@@ -44,6 +54,7 @@ export async function updateSessionAction(formData: FormData) {
       room,
       floor,
       format,
+      workshopKey: workshopKey(formData),
       startsAt,
       endsAt,
       isPublished,
@@ -81,6 +92,7 @@ export async function createSessionAction(formData: FormData) {
       editionId: edition.id,
       title: title || "New session",
       slug,
+      workshopKey: workshopKey(formData),
       description: String(formData.get("description") ?? "") || null,
       format: (String(formData.get("format") ?? "NETWORKING") as SessionFormat),
       startsAt: parseIstDate(String(formData.get("startsAt") ?? "")),

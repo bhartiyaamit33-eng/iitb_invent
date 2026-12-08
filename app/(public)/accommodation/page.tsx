@@ -11,8 +11,7 @@ import {
 } from "@/lib/seo";
 import {
   ACCOMMODATION_INTRO,
-  ACCOMMODATION_OPTIONS,
-  ACCOMMODATION_STEPS,
+  ANANTHA_HOTEL,
   CONFERENCE_EMAIL,
   EVENT_DATES,
 } from "@/lib/site-content";
@@ -20,7 +19,7 @@ import {
 export const metadata = pageMetadata({
   title: "Accommodation",
   description:
-    "Where to stay for IITB INV.ENT 2027: shared rooms at the IIT Bombay guest house, campus options, and partner rates at Anantha Hotels in Bhandup West. 30-31 January 2027.",
+    "Where to stay for IITB INV.ENT 2027: free student hostel applications, and partner rates at Anantha Hotels in Bhandup West. 30-31 January 2027.",
   path: "/accommodation",
 });
 
@@ -44,64 +43,20 @@ export default function AccommodationPage() {
         meta={[`Conference · ${EVENT_DATES}`, `Venue · ${VENUE.formatted}`]}
       />
 
-      <section className="site-section is-tight" aria-labelledby="options-heading">
-        <div className="site-shell">
-          <p className="site-kicker is-blue">Options</p>
-          <h2 id="options-heading">Three ways to stay</h2>
-          <p className="lead">
-            Off campus, Anantha Hotels in Bhandup West is the partner hotel. Address,
-            contact and room rates are on the{" "}
-            <Link href="/travel#anantha" style={{ color: "var(--blue)" }}>
-              travel page
-            </Link>
-            .
-          </p>
-          <table className="site-table" data-testid="accommodation-options">
-            <thead>
-              <tr>
-                <th scope="col">Where</th>
-                <th scope="col">Distance</th>
-                <th scope="col">How it works</th>
-              </tr>
-            </thead>
-            <tbody>
-              {ACCOMMODATION_OPTIONS.map((option) => (
-                <tr key={option.id}>
-                  <td style={{ color: "var(--navy)" }}>{option.name}</td>
-                  <td>{option.detail}</td>
-                  <td style={{ fontFamily: "inherit", fontSize: 15 }}>{option.note}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section className="site-section is-rule" aria-labelledby="request-heading">
-        <div className="site-shell">
-          <p className="site-kicker is-green">How to request</p>
-          <h2 id="request-heading">Getting a guest house room</h2>
-          <ol className="site-steps" data-testid="accommodation-steps">
-            {ACCOMMODATION_STEPS.map((step) => (
-              <li key={step.n}>
-                <span className="n" aria-hidden="true">
-                  {step.n}
-                </span>
-                <div>
-                  <h3>{step.title}</h3>
-                  <p>{step.body}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-          <div className="site-callout">
-            Accommodation is not included in the registration fee, and a room is not held
-            until you have written confirmation. If the guest house list fills before your
-            request arrives, we will say so rather than leave you guessing.
-          </div>
-        </div>
-      </section>
-
+      <section className="site-section is-tight"><div className="site-shell">
+        <h2>Free hostel accommodation for students</h2>
+        <p className="lead">Select the hostel option in your conference dashboard and pay your registration fee. The organisers will review your request after payment and confirm your room separately, subject to availability.</p>
+        <Link className="site-btn" href="/dashboard#conference-plans">Request hostel accommodation</Link>
+      </div></section>
+      <section className="site-section is-rule" id="partner-hotels"><div className="site-shell">
+        <h2>Partner hotels</h2>
+        <p className="lead">If you’re arranging your own stay, book directly with the hotel and ask for the IIT Bombay INV.ENT rate.</p>
+        <h3>{ANANTHA_HOTEL.property}</h3>
+        <p>{ANANTHA_HOTEL.address.join(", ")}</p>
+        <p>Reservations: {ANANTHA_HOTEL.contactName} · {ANANTHA_HOTEL.phones.map(phone => <a key={phone.tel} href={`tel:${phone.tel}`}>{phone.display} </a>)}</p>
+        <a href={`mailto:${ANANTHA_HOTEL.email}`}>{ANANTHA_HOTEL.email}</a>
+        <div className="cta-row"><Link className="site-btn site-btn-ghost" href="/travel#anantha">View partner room rates</Link></div>
+      </div></section>
       <section className="site-section is-rule" aria-labelledby="campus-heading">
         <div className="site-shell">
           <p className="site-kicker">On the day</p>
@@ -126,8 +81,7 @@ export default function AccommodationPage() {
         <div className="site-shell" style={{ position: "relative" }}>
           <h2 id="ask-heading">Ask about a room.</h2>
           <p className="lead">
-            Write with your name, the nights you need, and whether a shared room works.
-            Requests are filled in the order they arrive.
+            For a question about your hostel request, include your name and registration number.
           </p>
           <div className="cta-row">
             <a

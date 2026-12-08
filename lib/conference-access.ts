@@ -1,3 +1,4 @@
+import { applyWorkshopChoices } from "@/lib/workshop-bookings";
 import { randomBytes } from "crypto";
 import { ensureApplicationNumbers } from "@/lib/application-number";
 import { prisma } from "@/lib/db";
@@ -146,6 +147,11 @@ export async function issueEventTicketForApplication(
       where: { id: existing.id },
       data: { source: "conference-payment", status: "CONFIRMED" },
     });
+  }
+
+  if (application.plansSavedAt && application.workshopChoices.slice().sort().join() !== application.appliedWorkshops.slice().sort().join()) {
+    // A temporary roster failure must not interrupt ticket issuance or the receipt.
+    await applyWorkshopChoices(applicationId).catch(err => console.error("[conference] workshop booking", err));
   }
 
   if (opts?.notify && !existing) {

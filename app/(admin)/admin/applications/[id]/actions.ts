@@ -146,3 +146,14 @@ export async function deleteApplicationAction(formData: FormData) {
   revalidatePath("/research");
   redirect("/admin/applications?deleted=1");
 }
+
+export async function recordPresentationAction(formData: FormData) {
+  const actor = requireAdmin(await getCurrentUser());
+  const id = String(formData.get("id") ?? "");
+  const result = await prisma.conferenceApplication.updateMany({ where: {
+    id, status: { in: ["SHORTLISTED_PAPER", "SHORTLISTED_POSTER"] }, paymentStatus: { in: ["PAID", "WAIVED"] },
+    edition: { startsAt: { lte: new Date() } }, presentationVerifiedAt: null,
+  }, data: { presentationVerifiedAt: new Date() } });
+  if (result.count) await writeAuditLog({ actorId: actor.id, action: "conference.presentation_attended", entityType: "ConferenceApplication", entityId: id });
+  revalidatePath(`/admin/applications/${id}`);
+}

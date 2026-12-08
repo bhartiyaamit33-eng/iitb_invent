@@ -4,9 +4,12 @@
  * One shell for every message: a navy masthead with the wordmark and event
  * dates, a white card, and a footer with the venue and support address. Built
  * from tables with inline styles, which is what renders the same in Gmail,
- * Outlook, Apple Mail and phone clients. No images, so nothing breaks when a
- * client blocks them.
+ * Outlook, Apple Mail and phone clients. The decision emails include the sponsored conference logo.
  */
+import {
+  decisionLetter,
+  decisionLetterPlain,
+} from "@/lib/conference";
 import { siteOrigin } from "@/lib/ticket";
 
 const BRAND = "IITB INV.ENT";
@@ -121,7 +124,7 @@ function link(href: string, text: string): string {
 }
 
 /** The shell around every email. `preheader` is the grey preview line in the inbox. */
-function layout(preheader: string, body: string): string {
+function layout(preheader: string, body: string, sponsored = false): string {
   const site = siteOrigin();
   return `<!DOCTYPE html>
 <html lang="en">
@@ -138,12 +141,12 @@ function layout(preheader: string, body: string): string {
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:${C.canvas};">
   <tr><td align="center" style="padding:28px 12px;">
     <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;max-width:600px;">
-      <tr><td style="padding:22px 28px;background:${C.navy};border-radius:12px 12px 0 0;">
-        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
-          <td style="font-family:${FONT};font-size:22px;font-weight:800;letter-spacing:-0.01em;color:#ffffff;">INV<span style="color:#5e8bff;">.</span>ENT</td>
-          <td align="right" style="font-family:${FONT};font-size:12px;line-height:1.5;color:#c9d3e6;">IIT Bombay<br/>${escapeHtml(EVENT_DATES)}</td>
-        </tr></table>
-        <div style="margin-top:6px;font-family:${FONT};font-size:12.5px;line-height:1.5;color:#c9d3e6;">${escapeHtml(CONFERENCE_NAME)}</div>
+      <tr><td align="center" bgcolor="#ffffff" style="padding:20px 24px;background:#ffffff;border:1px solid ${C.rule};border-radius:12px 12px 0 0;">
+        <img src="${escapeHtml(site)}/assets/iitb-invent-sponsored.png" width="480" alt="Groww Foundation presents IIT Bombay INV.ENT, organised by DSSE, IIT Bombay" style="display:block;width:100%;max-width:480px;height:auto;margin:0 auto;color:${C.ink};font-family:${FONT};" />
+      </td></tr>
+      <tr><td bgcolor="${C.navy}" style="padding:18px 28px;background:${C.navy};font-family:${FONT};color:#ffffff;">
+        ${sponsored ? `<h1 style="margin:0 0 12px;font-size:28px;line-height:1.2;">${escapeHtml(preheader)}</h1>` : ""}
+        <div style="font-size:13px;line-height:1.6;color:#dce5f3;">${escapeHtml(CONFERENCE_NAME)}<br/>${escapeHtml(EVENT_DATES)} · IIT Bombay, Mumbai</div>
       </td></tr>
       <tr><td style="padding:32px 28px 12px;background:#ffffff;border-left:1px solid ${C.rule};border-right:1px solid ${C.rule};">
         ${body}
@@ -420,6 +423,66 @@ ${blank(opts.paperTitle)}
 
 Open in admin: ${opts.adminUrl}`;
   return { subject, html, text };
+}
+
+export type PresentationDecision = "SHORTLISTED_PAPER" | "SHORTLISTED_POSTER" | "REJECTED";
+
+export function presentationDecisionEmail(opts: {
+  decision: PresentationDecision;
+  name: string;
+  message: string;
+  settled?: boolean;
+  /** Category total, including GST, when there is no invoice breakdown. */
+  amountLabel?: string;
+  invoice?: { fee: FeeLines; payerId: string };
+}): Email {
+  const letter = decisionLetter(opts.decision);
+  const canonical = decisionLetterPlain(opts.decision);
+  const trimmed = opts.message.trim();
+  const useCanonical =
+    !trimmed || trimmed === canonical || trimmed.startsWith(`${canonical}\n`);
+  const extra = useCanonical ? trimmed.slice(canonical.length).trim() : "";
+  const dashboard = `${siteOrigin()}/dashboard`;
+  const feeRowsHtml = !opts.settled && opts.invoice
+    ? [
+        { label: "Registration ID", value: opts.invoice.payerId },
+        ...feeRows(opts.invoice.fee),
+      ]
+    : !opts.settled && opts.amountLabel
+      ? [{ label: "Total", value: opts.amountLabel, strong: true }]
+      : [];
+  const hotels = `${siteOrigin()}/accommodation`;
+  const confirmation = opts.settled
+    ? "Your conference fee is already settled. Your ticket and QR code are on your dashboard, where you can also check the status of each workshop RSVP."
+    : letter.confirmation;
+  const intro = useCanonical ? letter.paragraphs : [trimmed];
+  const list = letter.steps.map(step => {
+    const split = step.indexOf(":");
+    return `<li style="margin-bottom:10px;"><strong>${escapeHtml(step.slice(0, split + 1))}</strong>${escapeHtml(step.slice(split + 1))}</li>`;
+  }).join("");
+  const html = layout(letter.title, [
+    para(`Dear ${escapeHtml(opts.name)},`),
+    ...intro.map(p => para(escapeHtml(p).replace("IIT Bombay INV.ENT", "<strong>IIT Bombay INV.ENT</strong>").replace(EVENT_DATES, `<strong>${EVENT_DATES}</strong>`))),
+    ...(extra ? [note("A note from the technical committee", escapeHtml(extra).replace(/\n/g, "<br/>"))] : []),
+    subheading(letter.stepsIntro),
+    para(`Please visit your ${link(dashboard, "conference dashboard")} to complete your registration details.`),
+    `<ul style="margin:0 0 16px;padding-left:22px;font-family:${FONT};font-size:15px;line-height:1.65;color:${C.text};">${list}</ul>`,
+    para(link(hotels, "View recommended off-campus accommodation")),
+    subheading("Fees and RSVP confirmation"),
+    ...(feeRowsHtml.length ? [details(feeRowsHtml)] : []),
+    para(escapeHtml(confirmation).replace("only upon successful payment", "<strong>only upon successful payment</strong>").replace("already settled", "<strong>already settled</strong>")),
+    button(dashboard, "Open my conference dashboard"),
+    para(escapeHtml(letter.certificates)),
+    para("Warm regards,<br/><strong>IIT Bombay INV.ENT</strong>"),
+  ].join(""), true);
+  const text = [
+    letter.title, `Dear ${opts.name},`, ...intro, extra, letter.stepsIntro,
+    `Please visit your conference dashboard to complete your registration details: ${dashboard}`,
+    letter.steps.map(s => `• ${s}`).join("\n"), `View recommended off-campus accommodation: ${hotels}`,
+    "Fees and RSVP confirmation", feeRowsHtml.map(r => `${r.label}: ${r.value}`).join("\n"), confirmation,
+    `Open my conference dashboard: ${dashboard}`, letter.certificates, "Warm regards,\nIIT Bombay INV.ENT", textFooter(),
+  ].filter(Boolean).join("\n\n");
+  return { subject: letter.subject, html, text };
 }
 
 export function conferenceStatusUpdateEmail(opts: {

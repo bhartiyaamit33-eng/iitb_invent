@@ -129,7 +129,7 @@ export default async function SessionDetailPage({
         </div>
 
         <div style={{ marginTop: 28 }}>
-          {!canRsvp ? (
+          {session.workshopKey && user ? <Link href="/dashboard#conference-plans" className="site-btn">Manage workshop RSVP on dashboard</Link> : !canRsvp ? (
             <p style={{ margin: 0, fontSize: 14, color: "var(--mute)" }}>
               Session RSVP opens after you pay the registration fee.
             </p>

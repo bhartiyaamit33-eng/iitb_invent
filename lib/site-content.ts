@@ -1,3 +1,4 @@
+import { conferenceWorkshops } from "./participant-plans";
 /**
  * Public-site content for the editorial redesign.
  *
@@ -283,28 +284,7 @@ export const RESEARCH_HIGHLIGHTS = [
 /* ── Accommodation ───────────────────────────────────────────────────────── */
 
 export const ACCOMMODATION_INTRO =
-  "Shared, limited accommodation is available at the IIT Bombay guest house on a first-come, first-served basis. Costs are borne by participants. Everything below is for delegates who have been selected and have paid the registration fee for their category.";
-
-export const ACCOMMODATION_OPTIONS = [
-  {
-    id: "guest-house",
-    name: "IIT Bombay Guest House",
-    detail: "On campus, walking distance from the DSSE Building",
-    note: "Shared rooms, limited, first-come first-served. Request it in your registration email.",
-  },
-  {
-    id: "hostel",
-    name: "Campus hostel rooms",
-    detail: "Subject to availability during the academic term",
-    note: "Released only if the institute has spare capacity on the conference dates.",
-  },
-  {
-    id: "anantha",
-    name: "Anantha Hotels",
-    detail: "Partner hotel, off campus in Bhandup West",
-    note: "Book directly with the hotel and ask for the IITB INV.ENT rate. Address, contact and rates are on the travel page.",
-  },
-] as const;
+  "Students and PhD scholars registering for IIT Bombay INV.ENT can apply for free hostel accommodation through their dashboard. Other participants should arrange their own stay.";
 
 /** Off-campus partner hotel. Rates are the discounted "Your Rate" from Anantha, single / double. */
 export const ANANTHA_HOTEL = {
@@ -331,24 +311,6 @@ export const ANANTHA_HOTEL = {
     { id: "anantha-deluxe", room: "Anantha Deluxe", tariff: "₹7,000", single: "₹6,000", double: "₹6,500" },
   ],
 } as const;
-
-export const ACCOMMODATION_STEPS = [
-  {
-    n: "1",
-    title: "Get selected and pay",
-    body: "Accommodation requests are only processed for delegates whose submission has been accepted and whose registration fee is paid.",
-  },
-  {
-    n: "2",
-    title: "Reply to your registration email",
-    body: `Write to ${CONFERENCE_EMAIL} with your name, dates and whether you need a shared room. The guest house list is filled in the order requests arrive.`,
-  },
-  {
-    n: "3",
-    title: "Confirm before you travel",
-    body: "You will get a written confirmation with the room and the amount payable at the guest house. Do not travel on an unconfirmed request.",
-  },
-] as const;
 
 /* ── Team ────────────────────────────────────────────────────────────────── */
 
@@ -601,9 +563,9 @@ export const PROGRAMME_DAYS = [
     title: "Pre-conference",
     lead: "Hands-on workshops on entrepreneurship education and related themes.",
     items: [
-      "Workshops",
+      ...conferenceWorkshops.map(w => `${w.time} · ${w.title} with ${w.faculty}`),
       "AI for Incubators",
-      "Entrepreneurship Education",
+      "Gala dinner and networking",
       "Hands-on Sessions",
     ],
   },

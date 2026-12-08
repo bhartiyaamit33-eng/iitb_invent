@@ -97,7 +97,8 @@ export default async function ConferencePayPage({
   const cfg = onlinePayConfig();
   let payerId = application.payerId;
   let payUrl: string | null = null;
-  if (due && cfg) {
+  const needsPlans = due && !application.plansSavedAt && (application.status === "SHORTLISTED_PAPER" || application.status === "SHORTLISTED_POSTER");
+  if (due && cfg && !needsPlans) {
     payerId = await ensurePayerId(application);
     payUrl = paymentRequestUrl(cfg, {
       payerId,
@@ -217,7 +218,7 @@ export default async function ConferencePayPage({
               <span className="font-display text-2xl text-teal-deep" data-testid="amount-payable">{amount}</span>
             </Row>
           </dl>
-          {payUrl ? (
+          {needsPlans ? <Link className="mt-6 inline-block underline" href="/dashboard#conference-plans">Confirm your plans on the dashboard before paying</Link> : payUrl ? (
             <>
               <p className="mt-6 rounded-md bg-paper px-3 py-2 text-sm text-ink">
                 The fee is collected by the IIT Bombay OnlinePay gateway. Choose

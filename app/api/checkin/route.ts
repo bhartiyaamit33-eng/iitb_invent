@@ -50,6 +50,9 @@ export async function POST(req: Request) {
     });
   }
 
+  if (body.mode === "session" && !body.sessionId) {
+    return NextResponse.json({ ok: false, message: "Choose a workshop or session first" }, { status: 400 });
+  }
   if (body.mode === "session" && body.sessionId) {
     const rsvp = await prisma.rsvp.findUnique({
       where: {
@@ -58,8 +61,9 @@ export async function POST(req: Request) {
           sessionId: body.sessionId,
         },
       },
+      include: { session: { select: { editionId: true } } },
     });
-    if (!rsvp || rsvp.status === "CANCELLED") {
+    if (!rsvp || rsvp.status !== "GOING" || rsvp.deletedAt || rsvp.session.editionId !== registration.editionId) {
       return NextResponse.json({
         ok: false,
         name: registration.user.name,
