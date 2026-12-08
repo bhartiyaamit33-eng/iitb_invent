@@ -4,8 +4,7 @@
  * One shell for every message: a navy masthead with the wordmark and event
  * dates, a white card, and a footer with the venue and support address. Built
  * from tables with inline styles, which is what renders the same in Gmail,
- * Outlook, Apple Mail and phone clients. No images, so nothing breaks when a
- * client blocks them.
+ * Outlook, Apple Mail and phone clients. The decision emails include the sponsored conference logo.
  */
 import { siteOrigin } from "@/lib/ticket";
 
@@ -121,7 +120,7 @@ function link(href: string, text: string): string {
 }
 
 /** The shell around every email. `preheader` is the grey preview line in the inbox. */
-function layout(preheader: string, body: string): string {
+function layout(preheader: string, body: string, sponsored = false): string {
   const site = siteOrigin();
   return `<!DOCTYPE html>
 <html lang="en">
@@ -138,13 +137,16 @@ function layout(preheader: string, body: string): string {
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:${C.canvas};">
   <tr><td align="center" style="padding:28px 12px;">
     <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;max-width:600px;">
-      <tr><td style="padding:22px 28px;background:${C.navy};border-radius:12px 12px 0 0;">
+      ${sponsored ? `<tr><td align="center" bgcolor="#ffffff" style="padding:20px 24px 12px;background:#ffffff;border:1px solid ${C.rule};border-radius:12px 12px 0 0;">
+        <img src="${escapeHtml(site)}/assets/groww-foundation-presents-iit-bombay-invent.png" width="432" alt="Groww Foundation presents IIT Bombay INV.ENT" style="display:block;width:100%;max-width:432px;height:auto;margin:0 auto;color:${C.ink};font-family:${FONT};" />
+        <div style="margin-top:12px;font-family:${FONT};font-size:13px;line-height:1.5;color:${C.text};">${escapeHtml(CONFERENCE_NAME)}<br/>${escapeHtml(EVENT_DATES)}</div>
+      </td></tr>` : `<tr><td style="padding:22px 28px;background:${C.navy};border-radius:12px 12px 0 0;">
         <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
           <td style="font-family:${FONT};font-size:22px;font-weight:800;letter-spacing:-0.01em;color:#ffffff;">INV<span style="color:#5e8bff;">.</span>ENT</td>
           <td align="right" style="font-family:${FONT};font-size:12px;line-height:1.5;color:#c9d3e6;">IIT Bombay<br/>${escapeHtml(EVENT_DATES)}</td>
         </tr></table>
         <div style="margin-top:6px;font-family:${FONT};font-size:12.5px;line-height:1.5;color:#c9d3e6;">${escapeHtml(CONFERENCE_NAME)}</div>
-      </td></tr>
+      </td></tr>`}
       <tr><td style="padding:32px 28px 12px;background:#ffffff;border-left:1px solid ${C.rule};border-right:1px solid ${C.rule};">
         ${body}
       </td></tr>
@@ -459,7 +461,7 @@ export function presentationDecisionEmail(opts: {
     note(opts.settled ? "Registration confirmed" : "When your RSVP is confirmed", payment, "info"),
     button(dashboard, "Open my conference dashboard"), para(certificates),
     para("Warm regards,<br/>IIT Bombay INV.ENT Organising Committee"),
-  ].join(""));
+  ].join(""), true);
   const text = [title, `Dear ${opts.name},`, opts.message, ...steps,
     ...(selected ? [`Recommended accommodation: ${hotels}`] : []),
     ...rows.map(r => `${r.label}: ${r.value}`), payment, `Open my conference dashboard: ${dashboard}`,
