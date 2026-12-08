@@ -173,6 +173,7 @@ export default async function LoginPage({
                 data-testid="login-password"
               />
             </label>
+            <p style={{ margin: 0, textAlign: "right", fontSize: 14 }}><Link href="/forgot-password" style={{ color: "var(--blue)", textDecoration: "underline", fontWeight: 600 }} data-testid="forgot-password-link">Forgot password?</Link></p>
             <div className="site-form-foot">
               <button
                 type="submit"
