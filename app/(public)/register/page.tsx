@@ -4,15 +4,10 @@ import { redirect } from "next/navigation";
 import { PageHero } from "@/components/site/PageHero";
 import { SiteShell } from "@/components/site/SiteShell";
 import { getCurrentUser } from "@/lib/auth/session";
-import {
-  applicationFeeDue,
-  findMyConferenceApplication,
-} from "@/lib/conference-access";
-import { conferencePayPath } from "@/lib/conference-server";
+import { findMyConferenceApplication } from "@/lib/conference-access";
 import { LOGIN_TO_SUBMIT_HREF } from "@/lib/landing";
 import { EVENT_DATES } from "@/lib/site-content";
 import { noIndex, pageMetadata } from "@/lib/seo";
-import { ApplicationPanel } from "../research/ApplicationPanel";
 import { SubmissionForm } from "../research/SubmissionForm";
 
 export const dynamic = "force-dynamic";
@@ -30,7 +25,6 @@ export const metadata: Metadata = {
 function errorMessage(error: string) {
   if (error === "not_found") return "That registration was not found.";
   if (error === "missing") return "Missing registration.";
-  if (error === "confirm") return "Type DELETE in the confirm field to remove this registration.";
   return error;
 }
 
@@ -38,9 +32,9 @@ function errorMessage(error: string) {
 export default async function RegisterPage({
   searchParams,
 }: {
-  searchParams: Promise<{ deleted?: string; error?: string }>;
+  searchParams: Promise<{ error?: string }>;
 }) {
-  const { deleted, error } = await searchParams;
+  const { error } = await searchParams;
   const user = await getCurrentUser();
   if (!user) redirect(LOGIN_TO_SUBMIT_HREF);
 
@@ -51,9 +45,7 @@ export default async function RegisterPage({
     console.error("[register] lookup", err);
     return null;
   });
-  if (application && applicationFeeDue(application)) {
-    redirect(conferencePayPath(application.paymentToken));
-  }
+  if (application) redirect("/dashboard");
 
   return (
     <SiteShell crumbs={[{ href: "/register", label: "Registration" }]}>
@@ -69,35 +61,13 @@ export default async function RegisterPage({
       />
       <section className="site-section is-tight" id="submit" data-testid="conference-submit">
         <div className="site-shell" style={{ maxWidth: 820 }}>
-          {deleted ? (
-            <p className="site-alert is-ok" role="status" data-testid="application-deleted">
-              Registration deleted. You can register again below.
-            </p>
-          ) : null}
           {error ? (
             <p className="site-alert is-error" role="alert">
               {errorMessage(error)}
             </p>
           ) : null}
 
-          {application ? (
-            <ApplicationPanel
-              application={{
-                id: application.id,
-                name: application.name,
-                status: application.status,
-                participationCategory: application.participationCategory,
-                participationOther: application.participationOther,
-                paperTitle: application.paperTitle,
-                paymentStatus: application.paymentStatus,
-                paymentAmountPaise: application.paymentAmountPaise,
-                paymentToken: application.paymentToken,
-              }}
-              signedIn
-            />
-          ) : (
-            <SubmissionForm defaultName={user.name} defaultEmail={user.email} />
-          )}
+          <SubmissionForm defaultName={user.name} defaultEmail={user.email} />
 
           <p className="site-form-fine">
             The call for papers is closed. Fees are on the{" "}

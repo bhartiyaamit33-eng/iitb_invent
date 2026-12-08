@@ -1,8 +1,8 @@
 import type { ApplicationPaymentStatus, ApplicationStatus } from "@prisma/client";
 
 export const conferenceWorkshops = [
-  { slug: "research-paper-development", title: "Paper Development Workshop", time: "10:00 am–12:30 pm IST", faculty: "Prof. Kirankumar Momaya and Prof. Snehal Awate" },
-  { slug: "teaching-entrepreneurship", title: "Teaching Entrepreneurship in the Age of AI", time: "2:00–4:30 pm IST", faculty: "Prof. Sankalp Pratap" },
+  { slug: "research-paper-development", title: "Paper Development Workshop", time: "10:00 am–12:30 pm IST", faculty: "Prof. Kirankumar Momaya and Prof. Snehal Awate", description: "Finding the paper at the interface of strategy, competitiveness and entrepreneurship.", startsAt: "2027-01-30T10:00:00+05:30", endsAt: "2027-01-30T12:30:00+05:30", facultyLinks: [{ name: "Prof. K. S. Momaya", href: "https://www.som.iitb.ac.in/prof-kirankumar-momaya/" }, { name: "Prof. Snehal Awate", href: "https://www.som.iitb.ac.in/core-faculty/" }] },
+  { slug: "teaching-entrepreneurship", title: "Teaching Entrepreneurship in the Age of AI", time: "2:00–4:30 pm IST", faculty: "Prof. Sankalp Pratap", description: "New methods for a new classroom.", startsAt: "2027-01-30T14:00:00+05:30", endsAt: "2027-01-30T16:30:00+05:30", facultyLinks: [{ name: "Prof. Sankalp Pratap", href: "https://www.dsse.iitb.ac.in/people/sankalp-pratap" }] },
 ] as const;
 
 export function presenterFormat(status: ApplicationStatus) {
