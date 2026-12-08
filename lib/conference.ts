@@ -346,24 +346,24 @@ export function decisionLetter(kind: DecisionLetterKind): DecisionLetter {
       "Beyond your presentation, the conference offers rich sessions, discussions, and ecosystem access across both days.",
     ] : format === "poster" ? [
       greeting,
-      "Congratulations - your submission has been selected for a poster presentation at IIT Bombay INV.ENT on 30–31 January 2027. We value the effort and scholarship behind your work and look forward to welcoming you to campus to engage with your research.",
+      "Congratulations - your submission has been selected for a poster presentation at IIT Bombay INV.ENT on 30 January 2027. We value the effort and scholarship behind your work and look forward to welcoming you to campus to engage with your research.",
       "Alongside presenting your poster, there is much more lined up across the two days to make your visit even more rewarding.",
     ] : [
       greeting,
       "Thank you for submitting your work to IIT Bombay INV.ENT. We deeply appreciate the time, rigour, and thought you invested in your proposal. Owing to a high volume of submissions and limited presentation slots, we are unable to offer a paper or poster presentation this year, and we look forward to welcoming your future submissions.",
       "We would still be delighted to welcome you to IIT Bombay on 30–31 January 2027 as a conference delegate and hope you will join the scholarly exchange on campus.",
     ],
-    stepsIntro: "Why attend INV.ENT IIT Bombay as delegate?",
+    stepsIntro: "Why attend INV.ENT IIT Bombay?",
     steps: [
       "Focused workshops: Participate in dedicated workshops designed for researchers and educators. Workshop on research paper development and teaching entrepreneurship",
       "Ecosystem & academic networking: Engage directly with faculty, researchers, incubators, investors, startups and venture leaders.",
       "Venture & pitch exposure: Experience the IIT Bombay startup ecosystem firsthand and experience  live investment pitches.\n" + (format === "paper"
-        ? "Gala dinner and poster evening (30 Jan): an evening with researchers, founders and investors"
-        : "Gala dinner: Join the gala dinner on 30 January, where poster presentations will also take place."),
+        ? "Gala Networking Dinner and poster evening (30 Jan): an evening with researchers, founders and investors"
+        : "Gala Networking Dinner: Join the Gala Networking Dinner on 30 January, following the poster session."),
       ...(format === "poster" ? ["Paper sessions, keynote and awards (31 Jan): a full day of research and ideas, ending with the valedictory session"] : []),
     ],
     schedule: [
-      "30 January: Workshops, followed by the gala dinner with poster presentations.",
+      "30 January: Workshops and poster presentations, followed by the Gala Networking Dinner.",
       "31 January: Paper presentations and startup pitching, concluding with the keynote speaker, awards and valedictory session.",
     ],
     confirmation: "Your RSVP is confirmed only upon successful payment, which gives you access to your selected sessions and workshops. Once completed, we will share the detailed agenda via email.",
