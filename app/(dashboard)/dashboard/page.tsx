@@ -1,3 +1,4 @@
+import { ConferenceCalendar } from "@/components/conference/ConferenceCalendar";
 import { withBasePath } from "@/lib/base-path";
 import { conferenceWorkshops } from "@/lib/participant-plans";
 import { ParticipantPlans } from "@/components/conference/ParticipantPlans";
@@ -153,6 +154,10 @@ export default async function DashboardPage({
       ) : null}
 
       {application && (!registration || registration.edition.endsAt > now) && <ParticipantPlans app={application} error={params.plansError} saved={params.plansSaved} />}
+
+      {ticketReady && registration?.edition.year === 2027 ? <ConferenceCalendar /> : null}
+
+      {application && !["SHORTLISTED_PAPER", "SHORTLISTED_POSTER", "ATTENDEE", "REJECTED"].includes(application.status) && <p className="mt-4 text-sm text-ink-soft">Your application status: {application.status.replaceAll("_", " ").toLowerCase()}.</p>}
 
       {nextRsvp?.session ? (
         <p className="mt-4 rounded-lg border border-teal/30 bg-white px-4 py-3 text-sm text-ink-soft">
