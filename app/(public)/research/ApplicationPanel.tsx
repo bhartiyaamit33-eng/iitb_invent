@@ -74,15 +74,14 @@ export function ApplicationPanel({
       {feeDue ? (
         <div style={{ marginTop: 24 }}>
           <p className="lead" style={{ marginBottom: 20 }}>
-            Your registration fee is due. Pay it through IIT Bombay OnlinePay; your
-            proforma invoice is also in your email. You do not fill the form again.
+            Your registration fee is due. Shortlisted presenters must complete their conference plans on the dashboard before paying through IIT Bombay OnlinePay.
           </p>
           <Link
-            href={payPath}
+            href={application.status === "SHORTLISTED_PAPER" || application.status === "SHORTLISTED_POSTER" ? "/dashboard#conference-plans" : payPath}
             className="site-btn"
             data-testid="conference-pay-cta"
           >
-            Pay {formatInrFromPaise(withGstPaise(application.paymentAmountPaise))}
+            {application.status === "SHORTLISTED_PAPER" || application.status === "SHORTLISTED_POSTER" ? "Complete conference plans" : `Pay ${formatInrFromPaise(withGstPaise(application.paymentAmountPaise))}`}
           </Link>
         </div>
       ) : application.paymentStatus === "PAID" ||
