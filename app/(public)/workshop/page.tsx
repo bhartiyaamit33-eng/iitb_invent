@@ -157,9 +157,7 @@ function WorkshopDetails({ workshop }: { workshop: (typeof workshops)[number] })
           </article>
           <article className="day-col">
             <h3>How the session runs</h3>
-            <ol className="site-steps" style={{ listStyle: "none", padding: 0 }}>
-              {workshop.session.map(([title, detail], index) => <li key={title}><span className="n">{String(index + 1).padStart(2, "0")}</span><div><h3>{title}</h3><p>{detail}</p></div></li>)}
-            </ol>
+            <ul>{workshop.session.map(([title, detail], index) => <li key={title}><span><strong>{index + 1}. {title}.</strong> {detail}</span></li>)}</ul>
           </article>
         </div>
         <div className="days-grid" style={{ marginTop: 36 }}>
