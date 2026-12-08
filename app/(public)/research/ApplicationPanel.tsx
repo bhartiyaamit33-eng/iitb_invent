@@ -14,7 +14,6 @@ import {
   applicationPaymentVisible,
 } from "@/lib/conference-access";
 import { conferencePayPath } from "@/lib/conference-server";
-import { deleteMyApplicationAction } from "./actions";
 
 export type ResearchApplication = {
   id: string;
@@ -28,52 +27,6 @@ export type ResearchApplication = {
   paymentAmountPaise: number;
   paymentToken: string;
 };
-
-function DeleteForm({ id, name }: { id: string; name: string }) {
-  return (
-    <div
-      style={{
-        marginTop: 32,
-        paddingTop: 24,
-        borderTop: "1px solid var(--rule)",
-      }}
-      data-testid="delete-my-application"
-    >
-      <p className="site-kicker" style={{ color: "#a03027" }}>
-        Delete this submission
-      </p>
-      <p style={{ margin: "0 0 16px", fontSize: 14, color: "var(--ink-soft)", maxWidth: "62ch" }}>
-        Removes {name}&apos;s abstract so you can submit again. The submitted time on the
-        new application will be now. Type DELETE to confirm.
-      </p>
-      <form
-        action={deleteMyApplicationAction}
-        style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", gap: 16 }}
-      >
-        <input type="hidden" name="applicationId" value={id} />
-        <label>
-          <span className="sr-only">Type DELETE to confirm</span>
-          <input
-            name="confirm"
-            placeholder="DELETE"
-            autoComplete="off"
-            aria-label={`Confirm delete submission for ${name}`}
-            className="site-input"
-            style={{ width: 180, marginTop: 0 }}
-            data-testid="delete-my-application-confirm"
-          />
-        </label>
-        <button
-          type="submit"
-          className="site-btn site-btn-ghost"
-          data-testid="delete-my-application-submit"
-        >
-          Delete submission
-        </button>
-      </form>
-    </div>
-  );
-}
 
 /** Current state of the signed-in delegate's submission, plus the pay CTA. */
 export function ApplicationPanel({
@@ -153,7 +106,6 @@ export function ApplicationPanel({
               Open dashboard →
             </Link>
           </p>
-          <DeleteForm id={application.id} name={application.name} />
         </>
       ) : null}
     </div>
