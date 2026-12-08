@@ -143,9 +143,10 @@ export default async function ProgrammePage() {
         </section>
       ) : null}
 
-      <ConferenceAgenda />
+      {/* Before the conference, the approved public agenda takes precedence over legacy CMS placeholders. The live grid replaces it once the edition is live. */}
+      {!live || sessions.length === 0 ? <ConferenceAgenda /> : null}
 
-      {sessions.length > 0 ? (
+      {live && sessions.length > 0 ? (
       <section className="site-section is-rule" aria-labelledby="sessions-heading">
         <div className="site-shell">
           <p className="site-kicker">Sessions</p>
