@@ -9,11 +9,13 @@ import {
   connectionRequestEmail,
   magicLinkEmail,
   paymentReceiptEmail,
+  presentationDecisionEmail,
   proformaInvoiceEmail,
   profileConfirmationEmail,
   registrationConfirmedEmail,
   type FeeLines,
   type PaymentReceiptDetails,
+  type PresentationDecision,
 } from "@/emails/templates";
 
 export async function sendAccountCreated(opts: {
@@ -203,6 +205,8 @@ export async function sendConferenceOrganiserNotify(opts: {
 }
 
 export async function sendConferenceStatusUpdate(opts: {
+  decision?: PresentationDecision;
+  settled?: boolean;
   to: string;
   name: string;
   statusLabel: string;
@@ -215,7 +219,7 @@ export async function sendConferenceStatusUpdate(opts: {
   userId?: string | null;
   applicationId?: string;
 }) {
-  const tpl = conferenceStatusUpdateEmail(opts);
+  const tpl = opts.decision ? presentationDecisionEmail({ ...opts, decision: opts.decision }) : conferenceStatusUpdateEmail(opts);
   return sendEmail({
     to: opts.to,
     subject: tpl.subject,
@@ -257,6 +261,7 @@ export async function sendPaymentReceipt(opts: {
 export const PROFORMA_EMAIL_ACTION = "email.proforma_invoice";
 
 export async function sendProformaInvoiceEmail(opts: {
+  decision?: PresentationDecision;
   to: string;
   name: string;
   payerId: string;
@@ -269,7 +274,7 @@ export async function sendProformaInvoiceEmail(opts: {
   userId?: string | null;
   applicationId: string;
 }) {
-  const tpl = proformaInvoiceEmail(opts);
+  const tpl = opts.decision && opts.message ? presentationDecisionEmail({ ...opts, decision: opts.decision, message: opts.message, invoice: opts }) : proformaInvoiceEmail(opts);
   return sendEmail({
     to: opts.to,
     subject: tpl.subject,

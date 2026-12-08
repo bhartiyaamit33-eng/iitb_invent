@@ -323,15 +323,15 @@ export function participantDecisionMessage(outcome: OrganiserOutcome, comment: s
 export function defaultStatusEmailMessage(status: ApplicationStatus): string {
   switch (status) {
     case "SHORTLISTED_PAPER":
-      return "Congratulations. You have been shortlisted to present a paper at IITB INV.ENT 2027, an entrepreneurship research and practice conference conducted by the Desai Sethi School of Entrepreneurship, IIT Bombay.";
+      return "Congratulations! The programme committee has selected your submission for a paper presentation at IIT Bombay INV.ENT on 30–31 January 2027. We look forward to hearing about your work in Mumbai.";
     case "SHORTLISTED_POSTER":
-      return "Congratulations. You have been shortlisted for a poster presentation at IITB INV.ENT 2027, an entrepreneurship research and practice conference conducted by the Desai Sethi School of Entrepreneurship, IIT Bombay.";
+      return "Congratulations! The programme committee has selected your submission for a poster presentation at IIT Bombay INV.ENT on 30–31 January 2027. We look forward to hearing about your work in Mumbai.";
     case "ATTENDEE":
       return "You are confirmed as an attendee at IITB INV.ENT 2027, an entrepreneurship research and practice conference conducted by the Desai Sethi School of Entrepreneurship, IIT Bombay.";
     case "WAITLISTED":
       return "Thank you for applying. You are on the waitlist for IITB INV.ENT 2027. We will write again if a place opens.";
     case "REJECTED":
-      return "Thank you for applying to IITB INV.ENT 2027. We are unable to offer a place this year, and we hope to see you at a future edition.";
+      return "Thank you for sharing your work with the programme committee. With limited presentation slots, we could not offer your submission a paper or poster presentation this year. We would be delighted to welcome you as an attendee at IIT Bombay INV.ENT on 30–31 January 2027 for the conference discussions and workshops.";
     case "WITHDRAWN":
       return "Your conference application has been marked as withdrawn. Write to support@iitbinvent.com if this is unexpected.";
     default:

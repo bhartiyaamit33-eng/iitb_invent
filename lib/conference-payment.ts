@@ -126,7 +126,7 @@ export async function ensurePayerId(
  */
 export async function sendProformaInvoice(
   applicationId: string,
-  opts?: { message?: string },
+  opts?: { message?: string; decision?: "SHORTLISTED_PAPER" | "SHORTLISTED_POSTER" },
 ): Promise<{ ok: boolean; error?: string }> {
   try {
     await ensureApplicationNumbers();
@@ -145,6 +145,7 @@ export async function sendProformaInvoice(
       fee: feeLines(app.paymentAmountPaise),
       payUrl: conferencePaymentUrl(app.paymentToken),
       message: opts?.message,
+      decision: opts?.decision,
       userId: app.userId,
       applicationId: app.id,
     });

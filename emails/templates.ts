@@ -422,6 +422,51 @@ Open in admin: ${opts.adminUrl}`;
   return { subject, html, text };
 }
 
+export type PresentationDecision = "SHORTLISTED_PAPER" | "SHORTLISTED_POSTER" | "REJECTED";
+
+export function presentationDecisionEmail(opts: {
+  decision: PresentationDecision;
+  name: string;
+  message: string;
+  settled?: boolean;
+  invoice?: { fee: FeeLines; payerId: string };
+}): Email {
+  const selected = opts.decision !== "REJECTED";
+  const format = opts.decision === "SHORTLISTED_PAPER" ? "paper" : "poster";
+  const title = selected
+    ? `Your submission was selected for a ${format} presentation`
+    : "An update on your submission";
+  const dashboard = `${siteOrigin()}/dashboard`;
+  const hotels = `${siteOrigin()}/accommodation`;
+  const steps = [
+    selected
+      ? `Check your contact details, tell us when you’ll arrive and confirm whether you’ll present your ${format}.`
+      : "If you’d like to join us as an attendee, check your contact details and tell us when you’ll arrive.",
+    "Tell us whether you’d like to join the research paper writing workshop, the entrepreneurship teaching workshop, or both.",
+    ...(selected ? ["Please let us know whether you’ll join the complimentary gala dinner on 30 January. Students can request free hostel accommodation or arrange their own stay."] : []),
+  ];
+  const payment = opts.settled
+    ? "Your conference fee is already settled. You can view your conference ticket and QR code on your dashboard. Please check your workshop RSVP there separately."
+    : "Review the applicable fee before paying. Your conference RSVP can only be confirmed after successful payment. This also applies to each workshop you choose, subject to available places.";
+  const certificates = "After the conference, attendees, presenters and workshop participants can download their participation certificates from the conference website.";
+  const rows = opts.invoice ? [{ label: "Registration ID", value: opts.invoice.payerId }, ...feeRows(opts.invoice.fee)] : [];
+  const subject = `${EMAIL_BRAND} 2027 · ${title}`;
+  const html = layout(title, [
+    heading(title), para(`Dear ${escapeHtml(opts.name)},`), paragraphs(opts.message),
+    subheading("Your conference plans"), ...steps.map(s => para(escapeHtml(s))),
+    ...(selected ? [para(link(hotels, "View recommended off-campus accommodation"))] : []),
+    ...(rows.length ? [subheading("Your proforma invoice"), details(rows)] : []),
+    note(opts.settled ? "Registration confirmed" : "When your RSVP is confirmed", payment, "info"),
+    button(dashboard, "Open my conference dashboard"), para(certificates),
+    para("Warm regards,<br/>IIT Bombay INV.ENT Organising Committee"),
+  ].join(""));
+  const text = [title, `Dear ${opts.name},`, opts.message, ...steps,
+    ...(selected ? [`Recommended accommodation: ${hotels}`] : []),
+    ...rows.map(r => `${r.label}: ${r.value}`), payment, `Open my conference dashboard: ${dashboard}`,
+    certificates, "Warm regards,\nIIT Bombay INV.ENT Organising Committee", textFooter()].join("\n\n");
+  return { subject, html, text };
+}
+
 export function conferenceStatusUpdateEmail(opts: {
   name: string;
   statusLabel: string;
