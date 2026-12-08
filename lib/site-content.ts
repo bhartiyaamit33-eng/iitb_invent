@@ -26,6 +26,7 @@ export const SITE_NAV: NavItem[] = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About" },
   { href: "/research", label: "Call for papers" },
+  { href: "/programme", label: "Agenda" },
   { href: "/workshop", label: "Workshops & events" },
   { href: "/speakers", label: "Speakers" },
   { href: "/team", label: "Team" },
@@ -564,9 +565,8 @@ export const PROGRAMME_DAYS = [
     lead: "Hands-on workshops on entrepreneurship education and related themes.",
     items: [
       ...conferenceWorkshops.map(w => `${w.time} · ${w.title} with ${w.faculty}`),
-      "AI for Incubators",
-      "Gala dinner and networking",
-      "Hands-on Sessions",
+      "Poster session · 17:30–19:00 IST",
+      "Gala dinner and networking · 19:00 onwards",
     ],
   },
   {
@@ -577,11 +577,8 @@ export const PROGRAMME_DAYS = [
     lead: "Research, pitches, and the conversations that only happen when both halves of the room are present.",
     items: [
       "Research Paper Presentations",
-      "Poster Presentations",
-      "Keynote Talks",
-      "Panel Discussions",
-      "Startup Pitches",
-      "Best Paper and Best Poster Awards",
+      "Startup pitches and showcase",
+      "Valedictory, keynote and awards",
     ],
   },
 ] as const;
