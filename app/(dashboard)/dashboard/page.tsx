@@ -1,3 +1,4 @@
+import { withBasePath } from "@/lib/base-path";
 import { conferenceWorkshops } from "@/lib/participant-plans";
 import { ParticipantPlans } from "@/components/conference/ParticipantPlans";
 import Link from "next/link";
@@ -278,9 +279,9 @@ export default async function DashboardPage({
       {ticketReady && registration && registration.edition.endsAt <= now && <section className="mt-8">
         <h2 className="font-display text-2xl">Participation certificates</h2>
         <div className="grid gap-2">
-          {registration.checkedInAt && <Link className="underline" href="/dashboard/certificates/attendance" prefetch={false}>Download conference attendance certificate</Link>}
-          {application?.presentationVerifiedAt && (application.status === "SHORTLISTED_PAPER" || application.status === "SHORTLISTED_POSTER") && <Link className="underline" href="/dashboard/certificates/presentation" prefetch={false}>Download presentation certificate</Link>}
-          {mySchedule.filter(r => r.attendedAt && r.status === "GOING" && r.session.format === "WORKSHOP").map(r => <Link className="underline" key={r.id} href={`/dashboard/certificates/${r.sessionId}`} prefetch={false}>Download certificate for {r.session.title}</Link>)}
+          {registration.checkedInAt && <a className="underline" href={withBasePath("/dashboard/certificates/attendance")} download>Download conference attendance certificate</a>}
+          {application?.presentationVerifiedAt && (application.status === "SHORTLISTED_PAPER" || application.status === "SHORTLISTED_POSTER") && <a className="underline" href={withBasePath("/dashboard/certificates/presentation")} download>Download presentation certificate</a>}
+          {mySchedule.filter(r => r.attendedAt && r.status === "GOING" && r.session.format === "WORKSHOP").map(r => <a className="underline" key={r.id} href={withBasePath(`/dashboard/certificates/${r.sessionId}`)} download>Download certificate for {r.session.title}</a>)}
         </div>
       </section>}
       {ticketReady ? (
