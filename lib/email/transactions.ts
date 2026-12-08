@@ -15,6 +15,7 @@ import {
   registrationConfirmedEmail,
   type FeeLines,
   type PaymentReceiptDetails,
+  type ParticipationConfirmationDetails,
   type PresentationDecision,
 } from "@/emails/templates";
 
@@ -71,6 +72,7 @@ export async function sendRegistrationConfirmed(opts: {
   registrationId?: string;
   /** Include the payment receipt; the email is then logged against the transaction. */
   payment?: PaymentReceiptDetails;
+  participation?: ParticipationConfirmationDetails;
 }) {
   const tpl = registrationConfirmedEmail(opts);
   return sendEmail({
@@ -246,6 +248,7 @@ export async function sendPaymentReceipt(opts: {
   paidOn: string;
   payUrl: string;
   userId?: string | null;
+  participation?: ParticipationConfirmationDetails;
 }) {
   const tpl = paymentReceiptEmail(opts);
   return sendEmail({
