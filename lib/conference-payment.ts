@@ -517,13 +517,20 @@ async function sendReceiptEmail(payment: GatewayPayment, app: ConferenceApplicat
       "",
     payUrl: conferencePaymentUrl(app.paymentToken),
   };
-  const ticket = app.userId
+  const settled = app.paymentStatus === "PAID" || app.paymentStatus === "WAIVED";
+  const participation = settled ? {
+    conferenceId: app.applicationNumber,
+    plansSaved: app.plansSavedAt !== null,
+    workshopChoices: app.workshopChoices,
+    galaDinner: app.galaDinner,
+  } : undefined;
+  const ticket = settled && app.userId
     ? await prisma.registration.findUnique({
         where: { userId_editionId: { userId: app.userId, editionId: app.editionId } },
         include: { edition: { select: { name: true, startsAt: true } } },
       })
     : null;
-  return ticket
+  return ticket?.status === "CONFIRMED"
     ? sendRegistrationConfirmed({
         to: app.email,
         name: app.name,
@@ -533,8 +540,9 @@ async function sendReceiptEmail(payment: GatewayPayment, app: ConferenceApplicat
         userId: app.userId,
         registrationId: ticket.id,
         payment: receipt,
+        participation,
       })
-    : sendPaymentReceipt({ to: app.email, name: app.name, ...receipt, userId: app.userId });
+    : sendPaymentReceipt({ to: app.email, name: app.name, ...receipt, userId: app.userId, participation });
 }
 
 /**
