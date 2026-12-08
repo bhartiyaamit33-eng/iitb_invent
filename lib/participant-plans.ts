@@ -6,8 +6,8 @@ export const conferenceWorkshops = [
 ] as const;
 
 export function hostelEligible(category: ProfessionalCategory, status: ApplicationStatus) {
-  if (category === "PROFESSOR") return false;
-  return category === "STUDENT" || category === "PHD_SCHOLAR" || status === "ATTENDEE" || status === "REJECTED";
+  return category === "STUDENT" || category === "PHD_SCHOLAR" || category === "PROFESSOR" ||
+    status === "ATTENDEE" || status === "REJECTED";
 }
 
 export function presenterFormat(status: ApplicationStatus) {

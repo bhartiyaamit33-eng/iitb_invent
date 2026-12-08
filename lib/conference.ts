@@ -347,7 +347,7 @@ export function decisionLetter(kind: DecisionLetterKind): DecisionLetter {
       format ? `Presentation & arrival: Check your contact details, share your tentative arrival time and confirm whether you’ll present your ${format}.` : "Attendance & arrival: If you’d like to join us, accept your attendee invitation, check your contact details and share your tentative arrival time.",
       "Workshops: Choose the research paper writing workshop, the entrepreneurship teaching workshop, or both. You’re also welcome to attend the conference on its own.",
       "Gala dinner: Let us know if you’ll join us for the complimentary gala dinner on 30 January.",
-      "Accommodation: Attendees and student or PhD presenters can request a complimentary hostel room, subject to availability. Faculty members arrange and pay for their own accommodation.",
+      "Accommodation: Attendees can request a complimentary hostel room, as can faculty members, PhD scholars and students presenting a paper or poster. Rooms are subject to availability.",
     ],
     confirmation: "Please review the applicable fee before paying. Your conference RSVP is confirmed only upon successful payment. The same applies to any workshops you select, subject to available places.",
     certificates: "Participation certificates for attendees, presenters and workshop participants will be available to download from the conference website after the event.",
