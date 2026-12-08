@@ -142,7 +142,7 @@ function layout(preheader: string, body: string, sponsored = false): string {
   <tr><td align="center" style="padding:28px 12px;">
     <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;max-width:600px;">
       <tr><td align="center" bgcolor="#ffffff" style="padding:8px 0;background:#ffffff;border:1px solid ${C.rule};border-radius:12px 12px 0 0;">
-        <img src="${escapeHtml(site)}/assets/iitb-invent-email-header.png" width="598" alt="IIT Bombay INV.ENT, organised by the Desai Sethi School of Entrepreneurship, IIT Bombay, and supported by Groww Foundation" style="display:block;width:100%;max-width:598px;height:auto;margin:0 auto;color:${C.ink};font-family:${FONT};" />
+        <img src="${escapeHtml(site)}/assets/iitb-invent-email-powered-by.png" width="598" alt="IIT Bombay INV.ENT, organised by the Desai Sethi School of Entrepreneurship, IIT Bombay, and powered by Groww Foundation" style="display:block;width:100%;max-width:598px;height:auto;margin:0 auto;color:${C.ink};font-family:${FONT};" />
       </td></tr>
       <tr><td bgcolor="${C.navy}" style="padding:18px 28px;background:${C.navy};font-family:${FONT};color:#ffffff;">
         ${sponsored ? `<h1 style="margin:0 0 12px;font-size:28px;line-height:1.2;">${escapeHtml(preheader)}</h1>` : ""}
@@ -429,6 +429,7 @@ export type PresentationDecision = "SHORTLISTED_PAPER" | "SHORTLISTED_POSTER" | 
 
 export function presentationDecisionEmail(opts: {
   decision: PresentationDecision;
+  isPhdScholar?: boolean;
   name: string;
   message: string;
   settled?: boolean;
@@ -456,31 +457,45 @@ export function presentationDecisionEmail(opts: {
     ? "Your conference fee is already settled. Your ticket and QR code are on your dashboard, where you can also check the status of each workshop RSVP."
     : letter.confirmation;
   const intro = useCanonical ? letter.paragraphs : [trimmed];
-  const list = letter.steps.map(step => {
+  const grantUrl = "https://www.servicesetu.org/travel-grant";
+  const grant = opts.decision === "SHORTLISTED_PAPER"
+    ? "Eligible full-time PhD scholars presenting an accepted paper can apply for up to ₹15,000 towards travel. ServiceSetu asks for applications at least 45 days before the conference."
+    : opts.decision === "SHORTLISTED_POSTER"
+      ? "ServiceSetu offers travel grants for eligible full-time PhD scholars presenting an accepted paper. Please check with ServiceSetu whether your poster acceptance qualifies before applying."
+      : "ServiceSetu offers travel grants for eligible full-time PhD scholars presenting an accepted paper. Attendance as a delegate alone does not meet this requirement.";
+  const provider = "ServiceSetu Academics administers the grant and decides all awards. IIT Bombay INV.ENT takes no responsibility for grant decisions or payments.";
+  const list = (items: string[]) => `<ul style="margin:0 0 16px;padding-left:22px;font-family:${FONT};font-size:15px;line-height:1.65;color:${C.text};">${items.map(step => {
     const split = step.indexOf(":");
     return `<li style="margin-bottom:10px;"><strong>${escapeHtml(step.slice(0, split + 1))}</strong>${escapeHtml(step.slice(split + 1))}</li>`;
-  }).join("");
+  }).join("")}</ul>`;
   const html = layout(letter.title, [
     para(`Dear ${escapeHtml(opts.name)},`),
     ...intro.map(p => para(escapeHtml(p).replace("IIT Bombay INV.ENT", "<strong>IIT Bombay INV.ENT</strong>").replace(EVENT_DATES, `<strong>${EVENT_DATES}</strong>`))),
     ...(extra ? [note("A note from the technical committee", escapeHtml(extra).replace(/\n/g, "<br/>"))] : []),
     subheading(letter.stepsIntro),
-    para(`Please visit your ${link(dashboard, "conference dashboard")} to complete your registration details.`),
-    `<ul style="margin:0 0 16px;padding-left:22px;font-family:${FONT};font-size:15px;line-height:1.65;color:${C.text};">${list}</ul>`,
-    para(link(hotels, "View recommended off-campus accommodation")),
+    list(letter.steps),
+    subheading("Brief schedule"),
+    list(letter.schedule),
+    ...(opts.isPhdScholar ? [
+      subheading("ServiceSetu Research Travel Grant"),
+      para(escapeHtml(grant)),
+      para(link(grantUrl, "Read the grant criteria and apply on the ServiceSetu website")),
+      para(escapeHtml(provider)),
+    ] : []),
     subheading("Fees and RSVP confirmation"),
     ...(feeRowsHtml.length ? [details(feeRowsHtml)] : []),
-    para(escapeHtml(confirmation).replace("only upon successful payment", "<strong>only upon successful payment</strong>").replace("already settled", "<strong>already settled</strong>")),
+    para(escapeHtml(confirmation).replace("Successful payment confirms your conference RSVP", "<strong>Successful payment confirms your conference RSVP</strong>").replace("already settled", "<strong>already settled</strong>")),
     button(dashboard, "Open my conference dashboard"),
+    para(link(hotels, "Recommended off-campus accommodation")),
     para(escapeHtml(letter.certificates)),
     para("Warm regards,<br/><strong>IIT Bombay INV.ENT</strong>"),
   ].join(""), true);
   const text = [
     letter.title, `Dear ${opts.name},`, ...intro, extra, letter.stepsIntro,
-    `Please visit your conference dashboard to complete your registration details: ${dashboard}`,
-    letter.steps.map(s => `• ${s}`).join("\n"), `View recommended off-campus accommodation: ${hotels}`,
+    letter.steps.map(s => `• ${s}`).join("\n"), "Brief schedule", letter.schedule.join("\n"),
+    ...(opts.isPhdScholar ? ["ServiceSetu Research Travel Grant", grant, grantUrl, provider] : []),
     "Fees and RSVP confirmation", feeRowsHtml.map(r => `${r.label}: ${r.value}`).join("\n"), confirmation,
-    `Open my conference dashboard: ${dashboard}`, letter.certificates, "Warm regards,\nIIT Bombay INV.ENT", textFooter(),
+    `Open my conference dashboard: ${dashboard}`, `Recommended off-campus accommodation: ${hotels}`, letter.certificates, "Warm regards,\nIIT Bombay INV.ENT", textFooter(),
   ].filter(Boolean).join("\n\n");
   return { subject: letter.subject, html, text };
 }

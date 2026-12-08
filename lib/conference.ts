@@ -323,6 +323,7 @@ export type DecisionLetter = {
   paragraphs: string[];
   stepsIntro: string;
   steps: string[];
+  schedule: string[];
   /** The rule that a place exists only after a successful payment. */
   confirmation: string;
   certificates: string;
@@ -331,26 +332,41 @@ export type DecisionLetter = {
 /** Copy shared by the organiser preview, dashboard notice and decision email. */
 export function decisionLetter(kind: DecisionLetterKind): DecisionLetter {
   const format = kind === "SHORTLISTED_PAPER" ? "paper" : kind === "SHORTLISTED_POSTER" ? "poster" : null;
-  const title = format ? `Your submission has been selected for a ${format} presentation` : "An invitation to join us at IIT Bombay INV.ENT";
+  const title = format ? `Your submission has been selected for a ${format} presentation` : "An invitation to attend IIT Bombay INV.ENT 2027";
+  const greeting = "Greetings from the Desai Sethi School of Entrepreneurship, IIT Bombay.";
   return {
-    subject: `${title} · IIT Bombay INV.ENT 2027`,
+    subject: format
+      ? `IIT Bombay INV.ENT 2027 · ${format === "paper" ? "Paper" : "Poster"} presentation selection & registration details`
+      : "Invitation to attend IIT Bombay INV.ENT 2027 · RSVP & registration",
     title,
     preheader: "30–31 January 2027 · IIT Bombay, Mumbai",
-    paragraphs: format ? [
-      `Congratulations! The technical committee has selected your submission for a ${format} presentation at IIT Bombay INV.ENT on 30–31 January 2027. We look forward to welcoming you to the IIT Bombay campus and hearing about your work.`,
+    paragraphs: format === "paper" ? [
+      greeting,
+      "Congratulations! Your submission has been selected for a paper presentation at IIT Bombay INV.ENT on 30–31 January 2027. We appreciate the rigour and care you put into your work and look forward to hearing you present it on campus.",
+      "We hope you’ll also join the workshops, meet fellow researchers and spend time with the founders presenting their ventures.",
+    ] : format === "poster" ? [
+      greeting,
+      "Congratulations! Your submission has been selected for a poster presentation at IIT Bombay INV.ENT on 30–31 January 2027. We look forward to welcoming you to campus and discussing your research during the poster evening on 30 January.",
+      "Alongside your presentation, we hope you’ll take part in the workshops and join us for the second day of research talks and startup pitches.",
     ] : [
-      "Thank you for sharing your work with the technical committee. We appreciate the time and care you put into your submission. With a limited number of presentation slots, we’re unable to offer you a paper or poster presentation this year.",
-      "We’d be delighted to welcome you to IIT Bombay INV.ENT on 30–31 January 2027 as an attendee. We hope you’ll join the discussions on campus and take part in one or both of our workshops.",
+      greeting,
+      "Thank you for submitting your work to IIT Bombay INV.ENT. We appreciate the time and thought you put into your proposal. We received more submissions than we have presentation slots and are unable to offer you a paper or poster presentation this year. We would welcome a future submission from you.",
+      "We would still be delighted to welcome you to IIT Bombay on 30–31 January 2027 as a conference delegate. We hope you’ll join the conversations on campus and bring your perspective to the workshops.",
     ],
-    stepsIntro: "Your conference plans",
+    stepsIntro: "Why join us at IIT Bombay INV.ENT?",
     steps: [
-      format ? `Presentation & arrival: Check your contact details, share your tentative arrival time and confirm whether you’ll present your ${format}.` : "Attendance & arrival: If you’d like to join us, accept your attendee invitation, check your contact details and share your tentative arrival time.",
-      "Workshops: Choose the research paper writing workshop, the entrepreneurship teaching workshop, or both. You’re also welcome to attend the conference on its own.",
-      "Gala dinner: Let us know if you’ll join us for the complimentary gala dinner on 30 January.",
-      "Accommodation: Attendees can request a complimentary hostel room, as can faculty members, PhD scholars and students presenting a paper or poster. Rooms are subject to availability.",
+      "Workshops: Join the Paper Development Workshop, the Teaching Entrepreneurship Workshop, or both.",
+      "Academic and professional networking: Meet faculty, researchers, incubators, investors, founders and venture leaders.",
+      "Startup pitches: Get to know the IIT Bombay startup community and hear founders pitch their ventures to investors.",
+      "Gala dinner and poster evening: Join researchers, founders and investors over dinner on 30 January, and discuss the posters with their presenters.",
+      ...(format === "poster" ? ["Paper sessions, keynote and awards: Join the research discussions on 31 January and stay for the closing session."] : []),
     ],
-    confirmation: "Please review the applicable fee before paying. Your conference RSVP is confirmed only upon successful payment. The same applies to any workshops you select, subject to available places.",
-    certificates: "Participation certificates for attendees, presenters and workshop participants will be available to download from the conference website after the event.",
+    schedule: [
+      "30 January: Workshops, followed by the gala dinner with poster presentations.",
+      "31 January: Paper presentations and startup pitches, followed by the keynote address, awards and valedictory session.",
+    ],
+    confirmation: "Successful payment confirms your conference RSVP and gives you access to your selected sessions and workshops. We will then email you the detailed agenda.",
+    certificates: "Participation certificates for attendees, presenters and workshop participants will be presented at DSSE during the valedictory session.",
   };
 }
 
@@ -360,6 +376,7 @@ export function decisionLetterPlain(kind: DecisionLetterKind): string {
   return [
     ...letter.paragraphs,
     [letter.stepsIntro + ":", ...letter.steps.map((step, index) => `${index + 1}. ${step}`)].join("\n"),
+    ["Brief schedule", ...letter.schedule].join("\n"),
     letter.confirmation,
     letter.certificates,
   ].join("\n\n");
