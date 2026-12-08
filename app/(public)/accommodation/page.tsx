@@ -19,7 +19,7 @@ import {
 export const metadata = pageMetadata({
   title: "Accommodation",
   description:
-    "Where to stay for IITB INV.ENT 2027: free student hostel applications, and partner rates at Anantha Hotels in Bhandup West. 30-31 January 2027.",
+    "Where to stay for IITB INV.ENT 2027: complimentary hostel stays for eligible attendees and presenters, and partner rates at Anantha Hotels in Bhandup West. 30-31 January 2027.",
   path: "/accommodation",
 });
 
@@ -44,8 +44,8 @@ export default function AccommodationPage() {
       />
 
       <section className="site-section is-tight"><div className="site-shell">
-        <h2>Free hostel accommodation for students</h2>
-        <p className="lead">Select the hostel option in your conference dashboard and pay your registration fee. The organisers will review your request after payment and confirm your room separately, subject to availability.</p>
+        <h2>Complimentary hostel accommodation</h2>
+        <p className="lead">If you would like a room, select the hostel option in your conference dashboard before paying your registration fee. The organisers will review your request after payment and confirm your room separately, subject to availability.</p>
         <Link className="site-btn" href="/dashboard#conference-plans">Request hostel accommodation</Link>
       </div></section>
       <section className="site-section is-rule" id="partner-hotels"><div className="site-shell">
