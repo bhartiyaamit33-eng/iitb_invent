@@ -141,8 +141,8 @@ function layout(preheader: string, body: string, sponsored = false): string {
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:${C.canvas};">
   <tr><td align="center" style="padding:28px 12px;">
     <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;max-width:600px;">
-      <tr><td align="center" bgcolor="#ffffff" style="padding:20px 24px;background:#ffffff;border:1px solid ${C.rule};border-radius:12px 12px 0 0;">
-        <img src="${escapeHtml(site)}/assets/iitb-invent-sponsored.png" width="480" alt="Groww Foundation presents IIT Bombay INV.ENT, organised by DSSE, IIT Bombay" style="display:block;width:100%;max-width:480px;height:auto;margin:0 auto;color:${C.ink};font-family:${FONT};" />
+      <tr><td align="center" bgcolor="#ffffff" style="padding:8px 0;background:#ffffff;border:1px solid ${C.rule};border-radius:12px 12px 0 0;">
+        <img src="${escapeHtml(site)}/assets/iitb-invent-email-header.png" width="598" alt="IIT Bombay INV.ENT, organised by the Desai Sethi School of Entrepreneurship, IIT Bombay, and supported by Groww Foundation" style="display:block;width:100%;max-width:598px;height:auto;margin:0 auto;color:${C.ink};font-family:${FONT};" />
       </td></tr>
       <tr><td bgcolor="${C.navy}" style="padding:18px 28px;background:${C.navy};font-family:${FONT};color:#ffffff;">
         ${sponsored ? `<h1 style="margin:0 0 12px;font-size:28px;line-height:1.2;">${escapeHtml(preheader)}</h1>` : ""}
