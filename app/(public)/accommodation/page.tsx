@@ -19,7 +19,7 @@ import {
 export const metadata = pageMetadata({
   title: "Accommodation",
   description:
-    "Where to stay for IITB INV.ENT 2027: independently arranged accommodation and partner rates at Anantha Hotels in Bhandup West. 30-31 January 2027.",
+    "Arrange your stay for IITB INV.ENT 2027. Find booking details for Lake View Residency Powai and Hotel Anantha Executive Suites in Bhandup West.",
   path: "/accommodation",
 });
 
@@ -43,15 +43,47 @@ export default function AccommodationPage() {
         meta={[`Conference · ${EVENT_DATES}`, `Venue · ${VENUE.formatted}`]}
       />
 
-      <section className="site-section is-tight" id="partner-hotels"><div className="site-shell">
-        <h2>Partner hotels</h2>
-        <p className="lead">Book directly with the hotel and ask for the IIT Bombay INV.ENT rate. Room availability and payment are handled by the hotel.</p>
-        <h3>{ANANTHA_HOTEL.property}</h3>
-        <p>{ANANTHA_HOTEL.address.join(", ")}</p>
-        <p>Reservations: {ANANTHA_HOTEL.contactName} · {ANANTHA_HOTEL.phones.map(phone => <a key={phone.tel} href={`tel:${phone.tel}`}>{phone.display} </a>)}</p>
-        <a href={`mailto:${ANANTHA_HOTEL.email}`}>{ANANTHA_HOTEL.email}</a>
-        <div className="cta-row"><Link className="site-btn site-btn-ghost" href="/travel#anantha">View partner room rates</Link></div>
-      </div></section>
+      <section className="site-section is-tight" id="partner-hotels" aria-labelledby="hotels-heading">
+        <div className="site-shell">
+          <h2 id="hotels-heading">Recommended hotels</h2>
+          <p className="lead">Contact the hotels directly for availability and reservations.</p>
+          <div className="days-grid">
+            <article className="day-col">
+              <h3>Lake View Residency Powai</h3>
+              <p>Mobile <a href="tel:+919892300669">+91 98923 00669</a></p>
+              <div className="cta-row">
+                <a
+                  className="site-btn site-btn-ghost"
+                  href="https://www.google.com/travel/hotels/entity/CgoI5aiHkarp8YoBEAE"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  View on Google Travel
+                </a>
+              </div>
+            </article>
+            <article className="day-col">
+              <h3>{ANANTHA_HOTEL.property}</h3>
+              <p>{ANANTHA_HOTEL.address.join(", ")}</p>
+              <p>For reservations, contact {ANANTHA_HOTEL.contactName}.</p>
+              <p>
+                {ANANTHA_HOTEL.phones.map((phone, index) => (
+                  <span key={phone.tel}>
+                    {index > 0 && " · "}
+                    <a href={`tel:${phone.tel}`}>{phone.display}</a>
+                  </span>
+                ))}
+              </p>
+              <p><a href={`mailto:${ANANTHA_HOTEL.email}`}>{ANANTHA_HOTEL.email}</a></p>
+              <div className="cta-row">
+                <Link className="site-btn site-btn-ghost" href="/travel#anantha">
+                  View Anantha conference rates
+                </Link>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
       <section className="site-section is-rule" aria-labelledby="campus-heading">
         <div className="site-shell">
           <p className="site-kicker">On the day</p>

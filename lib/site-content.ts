@@ -285,7 +285,7 @@ export const RESEARCH_HIGHLIGHTS = [
 /* ── Accommodation ───────────────────────────────────────────────────────── */
 
 export const ACCOMMODATION_INTRO =
-  "All participants, including students, PhD scholars, faculty members and presenters, must arrange and pay for their own accommodation. The conference does not provide accommodation. You may book directly with our partner hotel or choose your own stay.";
+  "IIT Bombay INV.ENT does not provide accommodation, including hostel rooms. All attendees must arrange and pay for their own stay.";
 
 /** Off-campus partner hotel. Rates are the discounted "Your Rate" from Anantha, single / double. */
 export const ANANTHA_HOTEL = {
