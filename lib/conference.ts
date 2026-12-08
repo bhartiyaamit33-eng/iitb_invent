@@ -311,27 +311,78 @@ export function isOrganiserOutcome(value: string): value is OrganiserOutcome {
   return value === "PAPER" || value === "POSTER" || value === "NOT_SELECTED";
 }
 
-/** What the participant receives. A rejection includes the organiser's reason. */
+/** Public travel page named in the decision letters. */
+export const TRAVEL_PAGE_URL = "https://iitbinvent.com/travel";
+
+export type DecisionLetterKind = "SHORTLISTED_PAPER" | "SHORTLISTED_POSTER" | "REJECTED";
+
+export type DecisionLetter = {
+  subject: string;
+  title: string;
+  preheader: string;
+  paragraphs: string[];
+  stepsIntro: string;
+  steps: string[];
+  /** The rule that a place exists only after a successful payment. */
+  confirmation: string;
+  certificates: string;
+};
+
+/** Copy shared by the organiser preview, dashboard notice and decision email. */
+export function decisionLetter(kind: DecisionLetterKind): DecisionLetter {
+  const format = kind === "SHORTLISTED_PAPER" ? "paper" : kind === "SHORTLISTED_POSTER" ? "poster" : null;
+  const title = format ? `Your submission has been selected for a ${format} presentation` : "An invitation to join us at IIT Bombay INV.ENT";
+  return {
+    subject: `${title} · IIT Bombay INV.ENT 2027`,
+    title,
+    preheader: "30–31 January 2027 · IIT Bombay, Mumbai",
+    paragraphs: format ? [
+      `Congratulations! The technical committee has selected your submission for a ${format} presentation at IIT Bombay INV.ENT on 30–31 January 2027. We look forward to welcoming you to the IIT Bombay campus and hearing about your work.`,
+    ] : [
+      "Thank you for sharing your work with the technical committee. We appreciate the time and care you put into your submission. With a limited number of presentation slots, we’re unable to offer you a paper or poster presentation this year.",
+      "We’d be delighted to welcome you to IIT Bombay INV.ENT on 30–31 January 2027 as an attendee. We hope you’ll join the discussions on campus and take part in one or both of our workshops.",
+    ],
+    stepsIntro: "Your conference plans",
+    steps: [
+      format ? `Presentation & arrival: Check your contact details, share your tentative arrival time and confirm whether you’ll present your ${format}.` : "Attendance & arrival: If you’d like to join us, accept your attendee invitation, check your contact details and share your tentative arrival time.",
+      "Workshops: Choose the research paper writing workshop, the entrepreneurship teaching workshop, or both. You’re also welcome to attend the conference on its own.",
+      "Gala dinner: Let us know if you’ll join us for the complimentary gala dinner on 30 January.",
+      "Accommodation: Students can request free hostel accommodation. You’re also welcome to arrange your own stay.",
+    ],
+    confirmation: "Please review the applicable fee before paying. Your conference RSVP is confirmed only upon successful payment. The same applies to any workshops you select, subject to available places.",
+    certificates: "Participation certificates for attendees, presenters and workshop participants will be available to download from the conference website after the event.",
+  };
+}
+
+/** Plain text of a decision letter, without an organiser's extra note. */
+export function decisionLetterPlain(kind: DecisionLetterKind): string {
+  const letter = decisionLetter(kind);
+  return [
+    ...letter.paragraphs,
+    [letter.stepsIntro + ":", ...letter.steps.map((step, index) => `${index + 1}. ${step}`)].join("\n"),
+    letter.confirmation,
+    letter.certificates,
+  ].join("\n\n");
+}
+
+/** What the participant receives. An organiser note is added after the letter. */
 export function participantDecisionMessage(outcome: OrganiserOutcome, comment: string): string {
   const base = defaultStatusEmailMessage(organiserOutcomeStatus(outcome));
   const extra = comment.trim();
   if (!extra) return base;
-  if (outcome === "NOT_SELECTED") return `${base}\n\nReason: ${extra}`;
   return `${base}\n\n${extra}`;
 }
 
 export function defaultStatusEmailMessage(status: ApplicationStatus): string {
   switch (status) {
     case "SHORTLISTED_PAPER":
-      return "Congratulations! The programme committee has selected your submission for a paper presentation at IIT Bombay INV.ENT on 30–31 January 2027. We look forward to hearing about your work in Mumbai.";
     case "SHORTLISTED_POSTER":
-      return "Congratulations! The programme committee has selected your submission for a poster presentation at IIT Bombay INV.ENT on 30–31 January 2027. We look forward to hearing about your work in Mumbai.";
+    case "REJECTED":
+      return decisionLetterPlain(status);
     case "ATTENDEE":
       return "You are confirmed as an attendee at IITB INV.ENT 2027, an entrepreneurship research and practice conference conducted by the Desai Sethi School of Entrepreneurship, IIT Bombay.";
     case "WAITLISTED":
       return "Thank you for applying. You are on the waitlist for IITB INV.ENT 2027. We will write again if a place opens.";
-    case "REJECTED":
-      return "Thank you for sharing your work with the programme committee. With limited presentation slots, we could not offer your submission a paper or poster presentation this year. We would be delighted to welcome you as an attendee at IIT Bombay INV.ENT on 30–31 January 2027 for the conference discussions and workshops.";
     case "WITHDRAWN":
       return "Your conference application has been marked as withdrawn. Write to support@iitbinvent.com if this is unexpected.";
     default:

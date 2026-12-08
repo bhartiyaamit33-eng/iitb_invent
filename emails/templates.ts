@@ -9,8 +9,6 @@
 import {
   decisionLetter,
   decisionLetterPlain,
-  TRAVEL_PAGE_URL,
-  type DecisionLetter,
 } from "@/lib/conference";
 import { siteOrigin } from "@/lib/ticket";
 
@@ -444,42 +442,57 @@ export function presentationDecisionEmail(opts: {
   name: string;
   message: string;
   settled?: boolean;
+  /** Category total, including GST, when there is no invoice breakdown. */
+  amountLabel?: string;
   invoice?: { fee: FeeLines; payerId: string };
 }): Email {
-  const selected = opts.decision !== "REJECTED";
-  const format = opts.decision === "SHORTLISTED_PAPER" ? "paper" : "poster";
-  const title = selected
-    ? `Your submission was selected for a ${format} presentation`
-    : "An update on your submission";
+  const letter = decisionLetter(opts.decision);
+  const canonical = decisionLetterPlain(opts.decision);
+  const trimmed = opts.message.trim();
+  const useCanonical =
+    !trimmed || trimmed === canonical || trimmed.startsWith(`${canonical}\n`);
+  const extra = useCanonical ? trimmed.slice(canonical.length).trim() : "";
   const dashboard = `${siteOrigin()}/dashboard`;
+  const feeRowsHtml = !opts.settled && opts.invoice
+    ? [
+        { label: "Registration ID", value: opts.invoice.payerId },
+        ...feeRows(opts.invoice.fee),
+      ]
+    : !opts.settled && opts.amountLabel
+      ? [{ label: "Total", value: opts.amountLabel, strong: true }]
+      : [];
   const hotels = `${siteOrigin()}/accommodation`;
-  const steps = [
-    selected
-      ? `Check your contact details, tell us when you’ll arrive and confirm whether you’ll present your ${format}.`
-      : "If you’d like to join us as an attendee, check your contact details and tell us when you’ll arrive.",
-    "Tell us whether you’d like to join the research paper writing workshop, the entrepreneurship teaching workshop, or both.",
-    ...(selected ? ["Please let us know whether you’ll join the complimentary gala dinner on 30 January. Students can request free hostel accommodation or arrange their own stay."] : []),
-  ];
-  const payment = opts.settled
-    ? "Your conference fee is already settled. You can view your conference ticket and QR code on your dashboard. Please check your workshop RSVP there separately."
-    : "Review the applicable fee before paying. Your conference RSVP can only be confirmed after successful payment. This also applies to each workshop you choose, subject to available places.";
-  const certificates = "After the conference, attendees, presenters and workshop participants can download their participation certificates from the conference website.";
-  const rows = opts.invoice ? [{ label: "Registration ID", value: opts.invoice.payerId }, ...feeRows(opts.invoice.fee)] : [];
-  const subject = `${EMAIL_BRAND} 2027 · ${title}`;
-  const html = layout(title, [
-    para(`Dear ${escapeHtml(opts.name)},`), paragraphs(opts.message),
-    subheading("Your conference plans"), ...steps.map(s => para(escapeHtml(s))),
-    ...(selected ? [para(link(hotels, "View recommended off-campus accommodation"))] : []),
-    ...(rows.length ? [subheading("Your proforma invoice"), details(rows)] : []),
-    note(opts.settled ? "Registration confirmed" : "When your RSVP is confirmed", payment, "info"),
-    button(dashboard, "Open my conference dashboard"), para(certificates),
-    para("Warm regards,<br/>IIT Bombay INV.ENT Organising Committee"),
+  const confirmation = opts.settled
+    ? "Your conference fee is already settled. Your ticket and QR code are on your dashboard, where you can also check the status of each workshop RSVP."
+    : letter.confirmation;
+  const intro = useCanonical ? letter.paragraphs : [trimmed];
+  const list = letter.steps.map(step => {
+    const split = step.indexOf(":");
+    return `<li style="margin-bottom:10px;"><strong>${escapeHtml(step.slice(0, split + 1))}</strong>${escapeHtml(step.slice(split + 1))}</li>`;
+  }).join("");
+  const html = layout(letter.title, [
+    para(`Dear ${escapeHtml(opts.name)},`),
+    ...intro.map(p => para(escapeHtml(p).replace("IIT Bombay INV.ENT", "<strong>IIT Bombay INV.ENT</strong>").replace(EVENT_DATES, `<strong>${EVENT_DATES}</strong>`))),
+    ...(extra ? [note("A note from the technical committee", escapeHtml(extra).replace(/\n/g, "<br/>"))] : []),
+    subheading(letter.stepsIntro),
+    para(`Please visit your ${link(dashboard, "conference dashboard")} to complete your registration details.`),
+    `<ul style="margin:0 0 16px;padding-left:22px;font-family:${FONT};font-size:15px;line-height:1.65;color:${C.text};">${list}</ul>`,
+    para(link(hotels, "View recommended off-campus accommodation")),
+    subheading("Fees and RSVP confirmation"),
+    ...(feeRowsHtml.length ? [details(feeRowsHtml)] : []),
+    para(escapeHtml(confirmation).replace("only upon successful payment", "<strong>only upon successful payment</strong>").replace("already settled", "<strong>already settled</strong>")),
+    button(dashboard, "Open my conference dashboard"),
+    para(escapeHtml(letter.certificates)),
+    para("Warm regards,<br/><strong>IIT Bombay INV.ENT</strong>"),
   ].join(""), true);
-  const text = [title, `Dear ${opts.name},`, opts.message, ...steps,
-    ...(selected ? [`Recommended accommodation: ${hotels}`] : []),
-    ...rows.map(r => `${r.label}: ${r.value}`), payment, `Open my conference dashboard: ${dashboard}`,
-    certificates, "Warm regards,\nIIT Bombay INV.ENT Organising Committee", textFooter()].join("\n\n");
-  return { subject, html, text };
+  const text = [
+    letter.title, `Dear ${opts.name},`, ...intro, extra, letter.stepsIntro,
+    `Please visit your conference dashboard to complete your registration details: ${dashboard}`,
+    letter.steps.map(s => `• ${s}`).join("\n"), `View recommended off-campus accommodation: ${hotels}`,
+    "Fees and RSVP confirmation", feeRowsHtml.map(r => `${r.label}: ${r.value}`).join("\n"), confirmation,
+    `Open my conference dashboard: ${dashboard}`, letter.certificates, "Warm regards,\nIIT Bombay INV.ENT", textFooter(),
+  ].filter(Boolean).join("\n\n");
+  return { subject: letter.subject, html, text };
 }
 
 export function conferenceStatusUpdateEmail(opts: {

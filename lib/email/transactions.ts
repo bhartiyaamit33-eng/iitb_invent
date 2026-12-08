@@ -219,7 +219,9 @@ export async function sendConferenceStatusUpdate(opts: {
   userId?: string | null;
   applicationId?: string;
 }) {
-  const tpl = opts.decision ? presentationDecisionEmail({ ...opts, decision: opts.decision }) : conferenceStatusUpdateEmail(opts);
+  const tpl = opts.decision
+    ? presentationDecisionEmail({ ...opts, decision: opts.decision })
+    : conferenceStatusUpdateEmail(opts);
   return sendEmail({
     to: opts.to,
     subject: tpl.subject,
@@ -274,7 +276,14 @@ export async function sendProformaInvoiceEmail(opts: {
   userId?: string | null;
   applicationId: string;
 }) {
-  const tpl = opts.decision && opts.message ? presentationDecisionEmail({ ...opts, decision: opts.decision, message: opts.message, invoice: opts }) : proformaInvoiceEmail(opts);
+  const tpl = opts.decision
+    ? presentationDecisionEmail({
+        ...opts,
+        decision: opts.decision,
+        message: opts.message ?? "",
+        invoice: opts,
+      })
+    : proformaInvoiceEmail(opts);
   return sendEmail({
     to: opts.to,
     subject: tpl.subject,
