@@ -3,7 +3,6 @@ import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
 import { PageHero } from "@/components/site/PageHero";
 import { SiteShell } from "@/components/site/SiteShell";
-import { LineIcon } from "@/components/site/decor";
 import { getSiteChrome } from "@/lib/site-chrome";
 import { submitHrefFor } from "@/lib/landing";
 import {
@@ -23,36 +22,10 @@ export const dynamic = "force-dynamic";
 export const metadata = pageMetadata({
   title: "Pre-conference workshops",
   description:
-    "Hands-on pre-conference workshops at IITB INV.ENT on 30 January 2027: entrepreneurship education, AI for incubators, and practitioner-led sessions at IIT Bombay.",
+    "Two workshops at IITB INV.ENT on 30 January 2027: paper development and teaching entrepreneurship in the age of AI.",
   path: "/workshop",
 });
 
-const THEMES = [
-  {
-    id: "education",
-    icon: "workshop" as const,
-    title: "Entrepreneurship education",
-    body: "For faculty and programme designers: what actually moves students from a course to a company, and how to teach it without pretending the messy parts away.",
-  },
-  {
-    id: "ai-incubators",
-    icon: "network" as const,
-    title: "AI for incubators",
-    body: "For incubator and accelerator teams: where AI genuinely changes screening, mentoring and portfolio support, and where it is still theatre.",
-  },
-  {
-    id: "lab-to-market",
-    icon: "chart" as const,
-    title: "Lab-to-market translation",
-    body: "For researchers sitting on work that could leave the building: licensing, spin-outs, first customers, and the specific places translation stalls.",
-  },
-  {
-    id: "hands-on",
-    icon: "cube" as const,
-    title: "Hands-on sessions",
-    body: "Small-room formats where you leave with something built rather than something noted: a teaching case, a screening rubric, a pitch narrative.",
-  },
-];
 
 
 export default async function WorkshopPage() {
@@ -75,7 +48,7 @@ export default async function WorkshopPage() {
       <PageHero
         kicker="Pre-conference · 30 January"
         title="Workshops."
-        lede="The day before the conference is hands-on. Small rooms, practitioner-led, on entrepreneurship education, AI for incubators and lab-to-market translation."
+        lede="Two hands-on workshops on 30 January: paper development and teaching entrepreneurship in the age of AI."
         meta={[
           "Pre-conference day · 30 January 2027",
           `Conference · ${EVENT_DATES}`,
@@ -98,29 +71,6 @@ export default async function WorkshopPage() {
         {conferenceWorkshops.map(w => <article key={w.slug} id={w.slug} className="site-callout" style={{ scrollMarginTop: 100 }}><h3>{w.title}</h3><p>{w.time} · {w.description}</p><p>{w.facultyLinks.map((person, index) => <span key={person.href}>{index ? " and " : ""}<a href={person.href} target="_blank" rel="noopener noreferrer" style={{ color: "var(--blue)", textDecoration: "underline" }}>{person.name}</a></span>)}</p></article>)}
         <Link className="site-btn" href="/dashboard#conference-plans">Choose your workshops</Link>
       </div></section>
-      <section className="site-section is-tight" aria-labelledby="themes-heading">
-        <div className="site-shell">
-          <p className="site-kicker is-blue">Themes</p>
-          <h2 id="themes-heading">What the day covers</h2>
-          <p className="lead">
-            Themes for 2027. Individual sessions, facilitators and seat counts are
-            published on the programme page as each workshop is confirmed.
-          </p>
-          <div className="room-grid" data-testid="workshop-themes">
-            {THEMES.map((theme) => (
-              <div className="room-item" key={theme.id}>
-                <LineIcon name={theme.icon} />
-                <p>
-                  <strong style={{ fontWeight: 500 }}>{theme.title}</strong>
-                </p>
-                <p style={{ color: "var(--mute)", fontSize: 13, marginTop: 6 }}>
-                  {theme.body}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
       <section className="site-section is-rule" aria-labelledby="day-heading">
         <div className="site-shell">
