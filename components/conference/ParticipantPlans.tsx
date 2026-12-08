@@ -27,7 +27,7 @@ export function ParticipantPlans({ app, error, saved }: { app: ConferenceApplica
     <p className="mt-2">{notice}</p>
     {error && <p role="alert">{error === "invite" ? "Please accept the attendee invitation to continue." : error === "changed" ? "Your registration changed. Review your details and save again." : "Answer every Yes/No question and check your contact number."}</p>}
     {saved && <p role="status">Your plans have been saved.</p>}
-    <p className="mt-3 rounded-lg border border-teal/30 bg-paper p-3 font-semibold text-sm">Completing this form is compulsory before proceeding to payment. Answer Yes or No for every question.</p>
+    <p className="mt-3 rounded-lg border border-teal/30 bg-paper p-3 font-semibold text-sm">{applicationGrantsTicket(app) ? "Review your conference plans. Answer Yes or No for every question." : "Completing this form is compulsory before proceeding to payment. Answer Yes or No for every question."}</p>
     <ParticipantPlanForm requiredChoices={requiredChoices} initialReady={initial && Boolean(app.phone.trim()) && !invitation} invitation={invitation}>
       <p>{app.name} · {app.email} · {app.institution}</p>
       <label>Contact number<input className="block rounded border p-2" name="phone" type="tel" defaultValue={app.phone} maxLength={40} required /></label>
