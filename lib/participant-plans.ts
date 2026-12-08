@@ -1,14 +1,9 @@
-import type { ApplicationPaymentStatus, ApplicationStatus, ProfessionalCategory } from "@prisma/client";
+import type { ApplicationPaymentStatus, ApplicationStatus } from "@prisma/client";
 
 export const conferenceWorkshops = [
   { slug: "research-paper-development", title: "Paper Development Workshop", time: "10:00 am–12:30 pm IST", faculty: "Prof. Kirankumar Momaya and Prof. Snehal Awate" },
   { slug: "teaching-entrepreneurship", title: "Teaching Entrepreneurship in the Age of AI", time: "2:00–4:30 pm IST", faculty: "Prof. Sankalp Pratap" },
 ] as const;
-
-export function hostelEligible(category: ProfessionalCategory, status: ApplicationStatus) {
-  return category === "STUDENT" || category === "PHD_SCHOLAR" || category === "PROFESSOR" ||
-    status === "ATTENDEE" || status === "REJECTED";
-}
 
 export function presenterFormat(status: ApplicationStatus) {
   if (status === "SHORTLISTED_PAPER") return "paper";
