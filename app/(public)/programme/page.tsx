@@ -8,37 +8,17 @@ import { PageHero } from "@/components/site/PageHero";
 import { SiteShell } from "@/components/site/SiteShell";
 import { pageMetadata } from "@/lib/seo";
 import { userHasLiveEventTicket } from "@/lib/conference-access";
-import { EVENT_DATES, PROGRAMME_DAYS } from "@/lib/site-content";
+import { EVENT_DATES } from "@/lib/site-content";
+import { ConferenceAgenda } from "@/components/site/ConferenceAgenda";
 
 export const dynamic = "force-dynamic";
 
 export const metadata = pageMetadata({
-  title: "Programme",
+  title: "Conference Agenda",
   description:
     "IITB INV.ENT 2027 programme: research papers, posters, pitches, workshops, and sessions, 30-31 January 2027, IIT Bombay.",
   path: "/programme",
 });
-
-/** Shape of the two days, shown until sessions are published in admin. */
-function ProgrammeShape() {
-  return (
-    <div className="days-grid" data-testid="programme-shape">
-      {PROGRAMME_DAYS.map((day) => (
-        <article className="day-col" key={day.id}>
-          <p className="site-kicker is-blue">{day.kicker}</p>
-          <p className="date">{day.date}</p>
-          <h3>{day.title}</h3>
-          <p className="lead">{day.lead}</p>
-          <ul>
-            {day.items.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        </article>
-      ))}
-    </div>
-  );
-}
 
 export default async function ProgrammePage() {
   const user = await getCurrentUser();
@@ -48,15 +28,12 @@ export default async function ProgrammePage() {
     return (
       <SiteShell crumbs={[{ href: "/programme", label: "Programme" }]}>
         <PageHero
-          kicker={EVENT_DATES}
-          title="Programme"
-          lede="The full session grid is published here as it is confirmed. Below is the shape of the two days."
+          kicker="Groww IITB INV.ENT Entrepreneurship Theory and Practice Conference"
+          title="Conference Agenda"
+          lede="Two days, one community. Day 1 is for learning and connecting: two hands-on workshops, a poster session and a gala dinner. Day 2 is the main conference: parallel research sessions in the morning, startup pitches and a showcase in the afternoon, followed by a keynote, INV.ENT awards and the Director’s address."
+          meta={["30–31 January 2027", "Desai Sethi School of Entrepreneurship (DSSE), IIT Bombay, Powai, Mumbai"]}
         />
-        <section className="site-section is-tight">
-          <div className="site-shell">
-            <ProgrammeShape />
-          </div>
-        </section>
+        <ConferenceAgenda />
       </SiteShell>
     );
   }
@@ -93,10 +70,10 @@ export default async function ProgrammePage() {
   return (
     <SiteShell crumbs={[{ href: "/programme", label: "Programme" }]}>
       <PageHero
-        kicker={`${edition.name} · Asia/Kolkata${live ? " · LIVE" : ""}`}
-        title="Programme"
-        lede={`${edition.venueName}. Confirmed ticket holders can RSVP for capped sessions.`}
-        meta={[`Conference · ${EVENT_DATES}`, "Venue · IIT Bombay"]}
+        kicker={`Groww IITB INV.ENT Entrepreneurship Theory and Practice Conference${live ? " · LIVE" : ""}`}
+        title="Conference Agenda"
+        lede="Two days, one community. Day 1 is for learning and connecting: two hands-on workshops, a poster session and a gala dinner. Day 2 is the main conference: parallel research sessions in the morning, startup pitches and a showcase in the afternoon, followed by a keynote, INV.ENT awards and the Director’s address."
+        meta={[`Conference · ${EVENT_DATES}`, "Desai Sethi School of Entrepreneurship (DSSE), IIT Bombay, Powai, Mumbai"]}
       >
         <div className="cta-row" style={{ justifyContent: "flex-start" }}>
           <Link className="site-btn site-btn-ghost" href="/research">
@@ -166,21 +143,17 @@ export default async function ProgrammePage() {
         </section>
       ) : null}
 
+      {/* Before the conference, the approved public agenda takes precedence over legacy CMS placeholders. The live grid replaces it once the edition is live. */}
+      {!live || sessions.length === 0 ? <ConferenceAgenda /> : null}
+
+      {live && sessions.length > 0 ? (
       <section className="site-section is-rule" aria-labelledby="sessions-heading">
         <div className="site-shell">
           <p className="site-kicker">Sessions</p>
-          <h2 id="sessions-heading">The grid</h2>
+          <h2 id="sessions-heading">Individual sessions and RSVPs</h2>
+          <p className="lead">Registered participants can RSVP for capped sessions when available.</p>
 
-          {sessions.length === 0 ? (
-            <>
-              <p className="lead">
-                Individual sessions are published here as they are confirmed. Below is the
-                shape of the two days.
-              </p>
-              <ProgrammeShape />
-            </>
-          ) : (
-            <div
+          <div
               style={{ marginTop: 36, borderTop: "1px solid var(--rule)" }}
               data-testid="programme-sessions"
             >
@@ -307,9 +280,9 @@ export default async function ProgrammePage() {
                 );
               })}
             </div>
-          )}
         </div>
       </section>
+      ) : null}
     </SiteShell>
   );
 }
