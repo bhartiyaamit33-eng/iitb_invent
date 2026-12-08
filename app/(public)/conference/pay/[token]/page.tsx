@@ -1,3 +1,4 @@
+import { ConferenceCalendar } from "@/components/conference/ConferenceCalendar";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
@@ -244,6 +245,7 @@ export default async function ConferencePayPage({
         </section>
       )}
 
+      {application.edition.year === 2027 && (application.paymentStatus === "PAID" || application.paymentStatus === "WAIVED") ? <ConferenceCalendar /> : null}
       <p className="mt-6 text-sm text-mute">
         Questions: <a href="mailto:support@iitbinvent.com">support@iitbinvent.com</a>
         {" · "}
