@@ -139,7 +139,7 @@ export default async function AdminApplicationDetailPage({
       <div className="adm-cols">
         <div className="adm-stack">
           {application.plansSavedAt && <Panel title="Participant plans">
-            <p>Arrival (IST): {application.expectedArrival || "To be confirmed"} · Gala dinner: {application.galaDinner ? "Yes" : "No"} · Student hostel requested: {application.needsHostel ? "Yes" : "No"}</p>
+            <p>Arrival (IST): {application.expectedArrival || "To be confirmed"} · Gala dinner: {application.galaDinner ? "Yes" : "No"}</p>
             <p>Workshops requested: {conferenceWorkshops.filter(w => application.workshopChoices.includes(w.slug)).map(w => w.title).join(", ") || "None"}</p>
             {application.acceptedAttendeeInvite && <p>Attendee invitation accepted after the presentation decision.</p>}
             {presenterFormat(application.status) && <p>Plans to present: {application.willPresent ? "Yes" : "No"}</p>}
