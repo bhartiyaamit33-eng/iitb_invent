@@ -4,6 +4,15 @@ import { prisma } from "@/lib/db";
 import { writeAuditLog } from "@/lib/admin/audit";
 
 const PREFIX = "password-setup:";
+const RESET_PREFIX = "password-reset:";
+const RESET_TTL_MS = 30 * 60 * 1000;
+const RESET_COOLDOWN_MS = 2 * 60 * 1000;
+
+function tokenEmail(identifier: string): string | null {
+  if (identifier.startsWith(PREFIX)) return identifier.slice(PREFIX.length);
+  if (identifier.startsWith(RESET_PREFIX)) return identifier.slice(RESET_PREFIX.length);
+  return null;
+}
 /** Long enough to paste into email and still be unused a few weeks later. */
 const TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
@@ -40,6 +49,23 @@ export async function createPasswordSetupToken(email: string): Promise<{
   return { token, expires };
 }
 
+/** Serialize reset issuance per address so concurrent requests cannot spam the mailbox. */
+export async function createPasswordResetToken(email: string): Promise<string | null> {
+  const normalized = email.trim().toLowerCase();
+  const identifier = RESET_PREFIX + normalized;
+  return prisma.$transaction(async tx => {
+    await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${identifier}))::text`;
+    const existing = await tx.verificationToken.findFirst({ where: { identifier, expires: { gt: new Date(Date.now() + RESET_TTL_MS - RESET_COOLDOWN_MS) } } });
+    if (existing) return null;
+    const user = await tx.user.findUnique({ where: { email: normalized }, select: { deletedAt: true } });
+    if (!user || user.deletedAt) return null;
+    const token = randomBytes(32).toString("base64url");
+    await tx.verificationToken.deleteMany({ where: { identifier } });
+    await tx.verificationToken.create({ data: { identifier, token: hashToken(token), expires: new Date(Date.now() + RESET_TTL_MS) } });
+    return token;
+  });
+}
+
 type SetupAccount = { email: string; name: string };
 
 async function accountForToken(token: string): Promise<SetupAccount | null> {
@@ -47,10 +73,10 @@ async function accountForToken(token: string): Promise<SetupAccount | null> {
   const row = await prisma.verificationToken.findUnique({
     where: { token: hashToken(token) },
   });
-  if (!row || !row.identifier.startsWith(PREFIX)) return null;
+  if (!row || tokenEmail(row.identifier) === null) return null;
   if (row.expires.getTime() < Date.now()) return null;
 
-  const email = row.identifier.slice(PREFIX.length);
+  const email = tokenEmail(row.identifier)!;
   const user = await prisma.user.findUnique({
     where: { email },
     select: { email: true, name: true, deletedAt: true },
@@ -67,7 +93,7 @@ export async function consumePasswordSetupToken(
   token: string,
   password: string,
 ): Promise<{ ok: true } | { ok: false; error: "invalid" | "short" }> {
-  if (password.length < 8 || password.length > 200) {
+  if (password.length < 8 || Buffer.byteLength(password, "utf8") > 72) {
     return { ok: false, error: "short" };
   }
 
@@ -76,11 +102,11 @@ export async function consumePasswordSetupToken(
         where: { token: hashToken(token) },
       })
     : null;
-  if (!row || !row.identifier.startsWith(PREFIX) || row.expires.getTime() < Date.now()) {
+  if (!row || tokenEmail(row.identifier) === null || row.expires.getTime() < Date.now()) {
     return { ok: false, error: "invalid" };
   }
 
-  const email = row.identifier.slice(PREFIX.length);
+  const email = tokenEmail(row.identifier)!;
   const user = await prisma.user.findUnique({
     where: { email },
     select: { id: true, deletedAt: true },
@@ -88,17 +114,24 @@ export async function consumePasswordSetupToken(
   if (!user || user.deletedAt) return { ok: false, error: "invalid" };
 
   const passwordHash = await bcrypt.hash(password, 12);
-  await prisma.$transaction([
-    prisma.user.update({
-      where: { id: user.id },
+  const consumed = await prisma.$transaction(async tx => {
+    // Serialize setup and reset consumption for the same account.
+    await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${RESET_PREFIX + email}))::text`;
+    const claimed = await tx.verificationToken.deleteMany({ where: { token: row.token, identifier: row.identifier, expires: { gt: new Date() } } });
+    if (claimed.count !== 1) return false;
+    const updated = await tx.user.updateMany({
+      where: { id: user.id, deletedAt: null },
       data: { passwordHash, emailVerified: new Date() },
-    }),
-    prisma.verificationToken.deleteMany({ where: { identifier: row.identifier } }),
-  ]);
+    });
+    if (updated.count !== 1) return false;
+    await tx.verificationToken.deleteMany({ where: { identifier: { in: [PREFIX + email, RESET_PREFIX + email] } } });
+    return true;
+  });
+  if (!consumed) return { ok: false, error: "invalid" };
 
   await writeAuditLog({
     actorId: user.id,
-    action: "user.password_setup",
+    action: row.identifier.startsWith(RESET_PREFIX) ? "user.password_reset" : "user.password_setup",
     entityType: "User",
     entityId: user.id,
     after: { email },
