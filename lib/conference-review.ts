@@ -131,6 +131,7 @@ export async function reviewConferenceApplication(opts: {
     to: after.email,
     decision: presenter ?? (after.status === "REJECTED" && after.participationCategory !== "ATTENDEE" ? "REJECTED" : undefined),
     settled: keepPaid,
+    isPhdScholar: after.professionalCategory === "PHD_SCHOLAR",
     name: after.name,
     statusLabel,
     message,

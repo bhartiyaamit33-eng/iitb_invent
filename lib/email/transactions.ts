@@ -206,6 +206,7 @@ export async function sendConferenceOrganiserNotify(opts: {
 
 export async function sendConferenceStatusUpdate(opts: {
   decision?: PresentationDecision;
+  isPhdScholar?: boolean;
   settled?: boolean;
   to: string;
   name: string;
@@ -264,6 +265,7 @@ export const PROFORMA_EMAIL_ACTION = "email.proforma_invoice";
 
 export async function sendProformaInvoiceEmail(opts: {
   decision?: PresentationDecision;
+  isPhdScholar?: boolean;
   to: string;
   name: string;
   payerId: string;

@@ -146,6 +146,7 @@ export async function sendProformaInvoice(
       payUrl: conferencePaymentUrl(app.paymentToken),
       message: opts?.message,
       decision: opts?.decision,
+      isPhdScholar: app.professionalCategory === "PHD_SCHOLAR",
       userId: app.userId,
       applicationId: app.id,
     });
