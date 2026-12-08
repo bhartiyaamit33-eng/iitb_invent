@@ -39,11 +39,7 @@ export function SiteLanding({
           </b>
         </p>
         <div className="landing-hero-copy">
-          <div className="mb-5 flex items-center justify-center gap-4">
-            <Image src={withBasePath("/assets/dsse-wordmark.png")} alt="Desai Sethi School of Entrepreneurship" width={320} height={64} className="h-auto w-[min(62vw,280px)]" />
-            <Image src={withBasePath("/assets/iitb-logo.png")} alt="IIT Bombay" width={52} height={51} className="h-auto w-11" />
-          </div>
-          <Image src={withBasePath("/assets/groww-foundation-presents-iit-bombay-invent.png")} alt="Groww Foundation presents IIT Bombay INV.ENT" width={864} height={364} className="mx-auto mb-6 h-auto w-full max-w-md" priority data-testid="conference-sponsor-logo" />
+          <Image src={withBasePath("/assets/iitb-invent-sponsored.png")} alt="Groww Foundation presents IIT Bombay INV.ENT, organised by DSSE, IIT Bombay" width={2700} height={846} sizes="(max-width: 640px) 90vw, 576px" className="mx-auto mb-6 h-auto w-full max-w-xl" priority data-testid="conference-sponsor-logo" />
           <h1 id="hero-heading">
             {HERO_HEADLINE_LEAD}
             <span className="accent">{HERO_HEADLINE_ACCENT}</span>
