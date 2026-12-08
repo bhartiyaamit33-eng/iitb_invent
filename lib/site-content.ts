@@ -285,7 +285,7 @@ export const RESEARCH_HIGHLIGHTS = [
 /* ── Accommodation ───────────────────────────────────────────────────────── */
 
 export const ACCOMMODATION_INTRO =
-  "Conference attendees, including those joining without a presentation, can request a complimentary hostel stay. Faculty members, PhD scholars and students presenting a paper or poster can also apply. Other presenters can book directly with a partner hotel or choose their own stay.";
+  "All participants, including students, PhD scholars, faculty members and presenters, must arrange and pay for their own accommodation. The conference does not provide accommodation. You may book directly with our partner hotel or choose your own stay.";
 
 /** Off-campus partner hotel. Rates are the discounted "Your Rate" from Anantha, single / double. */
 export const ANANTHA_HOTEL = {
@@ -503,7 +503,7 @@ export const CONTACT_ROUTES = [
     id: "submissions",
     label: "Papers, posters and workshops",
     email: CONFERENCE_EMAIL,
-    body: "Submission questions, abstract problems, review timelines, accommodation requests.",
+    body: "Submission questions, abstract problems, review timelines and general conference enquiries.",
   },
   {
     id: "general",
