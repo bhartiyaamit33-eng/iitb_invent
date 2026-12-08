@@ -95,7 +95,7 @@ export default async function WorkshopPage() {
       <section className="site-section is-tight" aria-labelledby="confirmed-workshops"><div className="site-shell">
         <p className="site-kicker">Saturday, 30 January 2027</p>
         <h2 id="confirmed-workshops">Research and teaching workshops</h2>
-        {conferenceWorkshops.map(w => <article key={w.slug} className="site-callout"><h3>{w.title}</h3><p>{w.time} · {w.faculty}</p></article>)}
+        {conferenceWorkshops.map(w => <article key={w.slug} id={w.slug} className="site-callout" style={{ scrollMarginTop: 100 }}><h3>{w.title}</h3><p>{w.time} · {w.description}</p><p>{w.facultyLinks.map((person, index) => <span key={person.href}>{index ? " and " : ""}<a href={person.href} target="_blank" rel="noopener noreferrer" style={{ color: "var(--blue)", textDecoration: "underline" }}>{person.name}</a></span>)}</p></article>)}
         <Link className="site-btn" href="/dashboard#conference-plans">Choose your workshops</Link>
       </div></section>
       <section className="site-section is-tight" aria-labelledby="themes-heading">
