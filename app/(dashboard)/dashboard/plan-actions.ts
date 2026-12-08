@@ -6,7 +6,7 @@ import { prisma } from "@/lib/db";
 import { conferenceFeePaiseFor } from "@/lib/conference";
 import { conferencePayPath } from "@/lib/conference-server";
 import { applicationFeeDue, findMyConferenceApplication } from "@/lib/conference-access";
-import { conferenceWorkshops, hostelEligible, participantNotice, presenterFormat } from "@/lib/participant-plans";
+import { conferenceWorkshops, participantNotice, presenterFormat } from "@/lib/participant-plans";
 
 export async function saveParticipantPlans(form: FormData) {
   const user = await getCurrentUser();
@@ -23,7 +23,7 @@ export async function saveParticipantPlans(form: FormData) {
     where: { id: app.id, updatedAt: app.updatedAt, edition: { isCurrent: true, endsAt: { gt: new Date() } } },
     data: {
       userId: user.id, phone, expectedArrival: arrival || null, plansSavedAt: new Date(),
-      galaDinner: form.has("gala"), needsHostel: hostelEligible(app.professionalCategory, app.status) && form.has("hostel"),
+      galaDinner: form.has("gala"),
       willPresent: Boolean(presenterFormat(app.status)) && form.has("present"), workshopChoices: choices,
       ...(invited ? { acceptedAttendeeInvite: true, status: "ATTENDEE" as const,
         ...(app.paymentStatus === "NOT_REQUIRED" ? { paymentStatus: "UNPAID" as const, paymentAmountPaise: Math.max(0, conferenceFeePaiseFor(app.professionalCategory) - app.discountPaise) } : {}),

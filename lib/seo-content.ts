@@ -40,6 +40,11 @@ export const CANONICAL_FAQS: FaqItem[] = [
       "The call for papers is closed. Log in at https://iitbinvent.com/login and register as a general attendee. You pay the fee for your category through IIT Bombay Online Pay. An account is not a ticket. The ticket appears on your dashboard and in email after payment.",
   },
   {
+    question: "Does the conference provide accommodation?",
+    answer:
+      "No. All participants must arrange and pay for their own accommodation. Recommended off-campus hotels and booking details are available at https://iitbinvent.com/accommodation.",
+  },
+  {
     question: "What happens at IITB INV.ENT?",
     answer:
       "IITB INV.ENT is a two-day conference on campus, 30-31 January. People meet and network, attend sessions, workshops, and events, get exposure to entrepreneurship research, and hear talks on entrepreneurship in practice, including venture pitches.",

@@ -68,7 +68,7 @@ export default function FaqPage() {
         <div className="site-shell" style={{ position: "relative" }}>
           <h2 id="still-heading">Still stuck?</h2>
           <p className="lead">
-            One inbox, read by humans. Submission and accommodation questions go to the
+            Participants arrange and pay for their own accommodation. Submission and general accommodation enquiries go to the
             conference desk on the contact page.
           </p>
           <div className="cta-row">
