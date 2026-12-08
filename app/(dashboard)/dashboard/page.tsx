@@ -98,7 +98,7 @@ export default async function DashboardPage({
 
   return (
     <main className="mx-auto max-w-3xl px-6 py-12">
-      {params.welcome ? (
+      {params.welcome && !application ? (
         <div
           className="mb-8 rounded-xl border border-ent/30 bg-white px-5 py-4 shadow-sm"
           data-testid="welcome-account"
@@ -153,6 +153,7 @@ export default async function DashboardPage({
         <ReviewLoad editionName={reviewLoad.editionName} {...reviewLoad.counts} showLink />
       ) : null}
 
+      {application?.applicationNumber && <p className="mt-3 text-sm font-semibold text-ink">Application number: {application.applicationNumber}</p>}
       {application && (!registration || registration.edition.endsAt > now) && <ParticipantPlans app={application} error={params.plansError} saved={params.plansSaved} />}
 
       {ticketReady && registration?.edition.year === 2027 ? <ConferenceCalendar /> : null}
@@ -259,12 +260,6 @@ export default async function DashboardPage({
       ) : null}
 
       <div className="mt-8 flex flex-wrap gap-3">
-        <Link
-          href="/register"
-          className="rounded-md bg-teal-deep px-4 py-2.5 text-sm font-semibold uppercase tracking-[0.1em] text-white hover:bg-teal"
-        >
-          {application ? "View registration" : "Complete registration"}
-        </Link>
         <Link
           href="/programme"
           className="rounded-md border border-line bg-white px-4 py-2.5 text-sm font-semibold uppercase tracking-[0.1em] text-teal-deep hover:border-teal"
