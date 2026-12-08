@@ -28,7 +28,6 @@ export function ParticipantPlans({ app, error, saved }: { app: ConferenceApplica
       <label><input type="checkbox" name="gala" defaultChecked={app.galaDinner} /> Count me in for the complimentary gala dinner on 30 January.</label>
       <p>Meet other presenters, researchers and founders over dinner after the workshops. The dinner is included in your conference registration.</p>
       {hostelEligible(app.professionalCategory, app.status) && <label><input type="checkbox" name="hostel" defaultChecked={app.needsHostel} /> Apply for complimentary hostel accommodation. The organisers review requests after registration payment and confirm rooms separately, subject to availability.</label>}
-      {app.professionalCategory === "PROFESSOR" && <p>Faculty members arrange and pay for their own accommodation.</p>}
       <Link className="underline" href="/accommodation">View recommended off-campus accommodation</Link>
       <fieldset className="grid gap-2"><legend className="font-semibold">Workshops on 30 January</legend>
         {conferenceWorkshops.map(w => <label key={w.slug}><input type="checkbox" name="workshops" value={w.slug} defaultChecked={app.workshopChoices.includes(w.slug)} /> <strong>{w.title}</strong> · {w.time}<br />{w.faculty}</label>)}
