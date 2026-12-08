@@ -1,3 +1,4 @@
+import { conferenceWorkshops } from "@/lib/participant-plans";
 import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
 import { PageHero } from "@/components/site/PageHero";
@@ -91,6 +92,12 @@ export default async function WorkshopPage() {
         </div>
       </PageHero>
 
+      <section className="site-section is-tight" aria-labelledby="confirmed-workshops"><div className="site-shell">
+        <p className="site-kicker">Saturday, 30 January 2027</p>
+        <h2 id="confirmed-workshops">Research and teaching workshops</h2>
+        {conferenceWorkshops.map(w => <article key={w.slug} className="site-callout"><h3>{w.title}</h3><p>{w.time} · {w.faculty}</p></article>)}
+        <Link className="site-btn" href="/dashboard#conference-plans">Choose your workshops</Link>
+      </div></section>
       <section className="site-section is-tight" aria-labelledby="themes-heading">
         <div className="site-shell">
           <p className="site-kicker is-blue">Themes</p>
@@ -138,7 +145,7 @@ export default async function WorkshopPage() {
               <p className="lead">
                 Workshops are capped so the room can actually work. Seats are released to
                 delegates who have been selected and have paid the registration fee for
-                their category; RSVP opens on the programme page.
+                their category; choose your workshops on your dashboard.
               </p>
               <ul>
                 <li>Faculty and programme designers</li>

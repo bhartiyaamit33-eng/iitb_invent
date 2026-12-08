@@ -130,7 +130,7 @@ export default async function ContactPage() {
                 </li>
                 <li>
                   <Link href="/accommodation" style={{ color: "var(--blue)" }}>
-                    Accommodation and guest house rooms
+                    Student hostels and partner hotels
                   </Link>
                 </li>
                 <li>

@@ -141,23 +141,13 @@ function layout(preheader: string, body: string, sponsored = false): string {
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:${C.canvas};">
   <tr><td align="center" style="padding:28px 12px;">
     <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;max-width:600px;">
-      ${sponsored ? `<tr><td align="center" bgcolor="#ffffff" style="padding:20px 24px 12px;background:#ffffff;border:1px solid ${C.rule};border-radius:12px 12px 0 0;">
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:18px;"><tr>
-          <td align="left" valign="middle" style="padding-right:16px;"><a href="https://www.dsse.iitb.ac.in/"><img src="${escapeHtml(site)}/assets/dsse-wordmark.png" alt="Desai Sethi School of Entrepreneurship" width="320" style="display:block;width:100%;max-width:320px;height:auto;border:0;" /></a></td>
-          <td align="right" valign="middle" width="56"><a href="https://www.iitb.ac.in/"><img src="${escapeHtml(site)}/assets/iitb-logo.png" alt="IIT Bombay" width="56" style="display:block;width:56px;height:auto;border:0;" /></a></td>
-        </tr></table>
-        <img src="${escapeHtml(site)}/assets/groww-foundation-presents-iit-bombay-invent.png" width="432" alt="Groww Foundation presents IIT Bombay INV.ENT" style="display:block;width:100%;max-width:432px;height:auto;margin:0 auto;color:${C.ink};font-family:${FONT};" />
+      <tr><td align="center" bgcolor="#ffffff" style="padding:20px 24px;background:#ffffff;border:1px solid ${C.rule};border-radius:12px 12px 0 0;">
+        <img src="${escapeHtml(site)}/assets/iitb-invent-sponsored.png" width="480" alt="Groww Foundation presents IIT Bombay INV.ENT, organised by DSSE, IIT Bombay" style="display:block;width:100%;max-width:480px;height:auto;margin:0 auto;color:${C.ink};font-family:${FONT};" />
       </td></tr>
-      <tr><td bgcolor="${C.navy}" style="padding:24px 28px;background:${C.navy};font-family:${FONT};color:#ffffff;">
-        <h1 style="margin:0 0 12px;font-size:28px;line-height:1.2;color:#ffffff;">${escapeHtml(preheader)}</h1>
+      <tr><td bgcolor="${C.navy}" style="padding:18px 28px;background:${C.navy};font-family:${FONT};color:#ffffff;">
+        ${sponsored ? `<h1 style="margin:0 0 12px;font-size:28px;line-height:1.2;">${escapeHtml(preheader)}</h1>` : ""}
         <div style="font-size:13px;line-height:1.6;color:#dce5f3;">${escapeHtml(CONFERENCE_NAME)}<br/>${escapeHtml(EVENT_DATES)} · IIT Bombay, Mumbai</div>
-      </td></tr>` : `<tr><td style="padding:22px 28px;background:${C.navy};border-radius:12px 12px 0 0;">
-        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
-          <td style="font-family:${FONT};font-size:22px;font-weight:800;letter-spacing:-0.01em;color:#ffffff;">INV<span style="color:#5e8bff;">.</span>ENT</td>
-          <td align="right" style="font-family:${FONT};font-size:12px;line-height:1.5;color:#c9d3e6;">IIT Bombay<br/>${escapeHtml(EVENT_DATES)}</td>
-        </tr></table>
-        <div style="margin-top:6px;font-family:${FONT};font-size:12.5px;line-height:1.5;color:#c9d3e6;">${escapeHtml(CONFERENCE_NAME)}</div>
-      </td></tr>`}
+      </td></tr>
       <tr><td style="padding:32px 28px 12px;background:#ffffff;border-left:1px solid ${C.rule};border-right:1px solid ${C.rule};">
         ${body}
       </td></tr>

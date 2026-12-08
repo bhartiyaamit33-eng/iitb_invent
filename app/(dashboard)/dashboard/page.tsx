@@ -1,3 +1,6 @@
+import { withBasePath } from "@/lib/base-path";
+import { conferenceWorkshops } from "@/lib/participant-plans";
+import { ParticipantPlans } from "@/components/conference/ParticipantPlans";
 import Link from "next/link";
 import { Role } from "@prisma/client";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -19,7 +22,7 @@ import {
   issueEventTicketForApplication,
 } from "@/lib/conference-access";
 
-type SearchParams = Promise<{ welcome?: string; submitted?: string }>;
+type SearchParams = Promise<{ welcome?: string; submitted?: string; plansSaved?: string; plansError?: string }>;
 
 /** "Prof. Amber Shrivastava" stays intact. Other accounts use the first name. */
 function dashboardGreeting(name: string): string {
@@ -164,6 +167,7 @@ export default async function DashboardPage({
         <ReviewLoad editionName={reviewLoad.editionName} {...reviewLoad.counts} showLink />
       ) : null}
 
+      {application && (!registration || registration.edition.endsAt > now) && <ParticipantPlans app={application} error={params.plansError} saved={params.plansSaved} />}
       <NotificationsPanel
         notices={notices.map((n) => ({
           id: n.id,
@@ -272,12 +276,23 @@ export default async function DashboardPage({
         ) : null}
       </div>
 
+      {ticketReady && registration && registration.edition.endsAt <= now && <section className="mt-8">
+        <h2 className="font-display text-2xl">Participation certificates</h2>
+        <div className="grid gap-2">
+          {registration.checkedInAt && <a className="underline" href={withBasePath("/dashboard/certificates/attendance")} download>Download conference attendance certificate</a>}
+          {application?.presentationVerifiedAt && (application.status === "SHORTLISTED_PAPER" || application.status === "SHORTLISTED_POSTER") && <a className="underline" href={withBasePath("/dashboard/certificates/presentation")} download>Download presentation certificate</a>}
+          {mySchedule.filter(r => r.attendedAt && r.status === "GOING" && r.session.format === "WORKSHOP").map(r => <a className="underline" key={r.id} href={withBasePath(`/dashboard/certificates/${r.sessionId}`)} download>Download certificate for {r.session.title}</a>)}
+        </div>
+      </section>}
       {ticketReady ? (
         <section className="mt-10">
           <h2 className="font-display text-3xl tracking-wide text-teal-deep">
             My schedule
           </h2>
-          {mySchedule.length === 0 ? (
+          {application?.workshopChoices.filter(slug => !mySchedule.some(r => r.session.workshopKey === slug)).map(slug => (
+            <p className="mt-2 text-sm" key={slug}>{conferenceWorkshops.find(w => w.slug === slug)?.title} · Requested, awaiting a published session and an available place.</p>
+          ))}
+          {mySchedule.length === 0 && !application?.workshopChoices.length ? (
             <p className="mt-3 text-sm text-ink-soft">
               No RSVPs yet.{" "}
               <Link href="/programme" className="text-teal-deep underline">

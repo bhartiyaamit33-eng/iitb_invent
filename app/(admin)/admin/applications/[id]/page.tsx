@@ -1,3 +1,4 @@
+import { conferenceWorkshops, presenterFormat } from "@/lib/participant-plans";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
@@ -29,7 +30,7 @@ import { DeleteApplicationForm } from "@/components/admin/DeleteApplicationForm"
 import { ConfirmActionForm } from "@/components/admin/ConfirmActionForm";
 import { Badge, Empty, Notice, PageHeader, Panel } from "@/components/admin/ui";
 import { reviewerLoadsForEdition } from "@/lib/review-load";
-import { assignReviewerAction, recordPlagiarismCheckAction, removeReviewerAction } from "./actions";
+import { recordPresentationAction, assignReviewerAction, recordPlagiarismCheckAction, removeReviewerAction } from "./actions";
 import {
   PLAGIARISM_LABELS,
   REVIEW_DECISION_LABELS,
@@ -60,7 +61,7 @@ export default async function AdminApplicationDetailPage({
   const application = await prisma.conferenceApplication.findUnique({
     where: { id },
     include: {
-      edition: { select: { name: true, year: true } },
+      edition: { select: { name: true, year: true, startsAt: true } },
       reviews: {
         include: { reviewer: { select: { id: true, name: true, email: true } } },
         orderBy: { assignedAt: "asc" },
@@ -137,6 +138,15 @@ export default async function AdminApplicationDetailPage({
 
       <div className="adm-cols">
         <div className="adm-stack">
+          {application.plansSavedAt && <Panel title="Participant plans">
+            <p>Arrival (IST): {application.expectedArrival || "To be confirmed"} · Gala dinner: {application.galaDinner ? "Yes" : "No"} · Student hostel requested: {application.needsHostel ? "Yes" : "No"}</p>
+            <p>Workshops requested: {conferenceWorkshops.filter(w => application.workshopChoices.includes(w.slug)).map(w => w.title).join(", ") || "None"}</p>
+            {application.acceptedAttendeeInvite && <p>Attendee invitation accepted after the presentation decision.</p>}
+            {presenterFormat(application.status) && <p>Plans to present: {application.willPresent ? "Yes" : "No"}</p>}
+          </Panel>}
+          {presenterFormat(application.status) && ["PAID", "WAIVED"].includes(application.paymentStatus) && application.edition.startsAt <= new Date() && <Panel title="Presentation attendance">
+            {application.presentationVerifiedAt ? "Presentation recorded" : <form action={recordPresentationAction}><input type="hidden" name="id" value={id} /><button className="adm-btn">Confirm the presentation took place</button></form>}
+          </Panel>}
           <Panel title="Applicant">
             <dl className="adm-dl">
               {applicant.map(([k, v]) => (

@@ -308,6 +308,7 @@ model Session_ {
   title        String
   slug         String
   description  String?       @db.Text
+  workshopKey String?
   format       SessionFormat
   startsAt     DateTime
   endsAt       DateTime
@@ -326,6 +327,7 @@ model Session_ {
   speakers SessionSpeaker[]
   rsvps    Rsvp[]
 
+  @@unique([editionId, workshopKey])
   @@unique([editionId, slug])
   @@index([editionId, startsAt])
 }
@@ -544,6 +546,16 @@ model ConferenceApplication {
 
   /// Unguessable token so organisers can open/export the PDF without a session.
   abstractViewToken String @unique
+
+  plansSavedAt DateTime?
+  expectedArrival String?
+  needsHostel Boolean @default(false)
+  galaDinner Boolean @default(false)
+  willPresent Boolean @default(false)
+  workshopChoices String[] @default([])
+  appliedWorkshops String[] @default([])
+  acceptedAttendeeInvite Boolean @default(false)
+  presentationVerifiedAt DateTime?
 
   paymentStatus      ApplicationPaymentStatus @default(NOT_REQUIRED)
   paymentAmountPaise Int                     @default(500000)
