@@ -8,7 +8,6 @@
  */
 import {
   decisionLetter,
-  decisionLetterPlain,
 } from "@/lib/conference";
 import { siteOrigin } from "@/lib/ticket";
 
@@ -152,7 +151,7 @@ function layout(preheader: string, body: string, sponsored = false): string {
         ${body}
       </td></tr>
       <tr><td style="padding:18px 28px 22px;background:#ffffff;border:1px solid ${C.rule};border-radius:0 0 12px 12px;font-family:${FONT};font-size:12px;line-height:1.7;color:${C.mute};">
-        <strong style="color:${C.ink};">${escapeHtml(EMAIL_BRAND)}</strong><br/>
+        ${sponsored ? "" : `<strong style="color:${C.ink};">${escapeHtml(EMAIL_BRAND)}</strong><br/>`}
         ${escapeHtml(VENUE)}<br/>
         Questions? Write to ${link(`mailto:${SUPPORT}`, SUPPORT)}. This is an automated message.<br/>
         <a href="${escapeHtml(site)}" style="color:${C.mute};">${escapeHtml(site.replace(/^https?:\/\//, ""))}</a>
@@ -438,25 +437,8 @@ export function presentationDecisionEmail(opts: {
   invoice?: { fee: FeeLines; payerId: string };
 }): Email {
   const letter = decisionLetter(opts.decision);
-  const canonical = decisionLetterPlain(opts.decision);
-  const trimmed = opts.message.trim();
-  const useCanonical =
-    !trimmed || trimmed === canonical || trimmed.startsWith(`${canonical}\n`);
-  const extra = useCanonical ? trimmed.slice(canonical.length).trim() : "";
   const dashboard = `${siteOrigin()}/dashboard`;
-  const feeRowsHtml = !opts.settled && opts.invoice
-    ? [
-        { label: "Registration ID", value: opts.invoice.payerId },
-        ...feeRows(opts.invoice.fee),
-      ]
-    : !opts.settled && opts.amountLabel
-      ? [{ label: "Total", value: opts.amountLabel, strong: true }]
-      : [];
   const hotels = `${siteOrigin()}/accommodation`;
-  const confirmation = opts.settled
-    ? "Your conference fee is already settled. Your ticket and QR code are on your dashboard, where you can also check the status of each workshop RSVP."
-    : letter.confirmation;
-  const intro = useCanonical ? letter.paragraphs : [trimmed];
   const grantUrl = "https://www.servicesetu.org/travel-grant";
   const grant = opts.decision === "SHORTLISTED_PAPER"
     ? "Eligible full-time PhD scholars presenting an accepted paper can apply for up to ₹15,000 towards travel. ServiceSetu asks for applications at least 45 days before the conference."
@@ -464,14 +446,19 @@ export function presentationDecisionEmail(opts: {
       ? "ServiceSetu offers travel grants for eligible full-time PhD scholars presenting an accepted paper. Please check with ServiceSetu whether your poster acceptance qualifies before applying."
       : "ServiceSetu offers travel grants for eligible full-time PhD scholars presenting an accepted paper. Attendance as a delegate alone does not meet this requirement.";
   const provider = "ServiceSetu Academics administers the grant and decides all awards. IIT Bombay INV.ENT takes no responsibility for grant decisions or payments.";
-  const list = (items: string[]) => `<ul style="margin:0 0 16px;padding-left:22px;font-family:${FONT};font-size:15px;line-height:1.65;color:${C.text};">${items.map(step => {
-    const split = step.indexOf(":");
-    return `<li style="margin-bottom:10px;"><strong>${escapeHtml(step.slice(0, split + 1))}</strong>${escapeHtml(step.slice(split + 1))}</li>`;
-  }).join("")}</ul>`;
+  const list = (items: string[]) => {
+    const rows = items.map(item => {
+      const lines = item.split("\n").map(line => {
+        const split = line.indexOf(":") + 1;
+        return `<strong>${escapeHtml(line.slice(0, split))}</strong>${escapeHtml(line.slice(split))}`;
+      });
+      return `<li style="margin-bottom:10px;">${lines.join("<br/>")}</li>`;
+    });
+    return `<ul style="margin:0 0 16px;padding-left:22px;font-family:${FONT};font-size:15px;line-height:1.65;color:${C.text};">${rows.join("")}</ul>`;
+  };
   const html = layout(letter.title, [
     para(`Dear ${escapeHtml(opts.name)},`),
-    ...intro.map(p => para(escapeHtml(p).replace("IIT Bombay INV.ENT", "<strong>IIT Bombay INV.ENT</strong>").replace(EVENT_DATES, `<strong>${EVENT_DATES}</strong>`))),
-    ...(extra ? [note("A note from the technical committee", escapeHtml(extra).replace(/\n/g, "<br/>"))] : []),
+    ...letter.paragraphs.map(p => para(escapeHtml(p))),
     subheading(letter.stepsIntro),
     list(letter.steps),
     subheading("Brief schedule"),
@@ -483,19 +470,20 @@ export function presentationDecisionEmail(opts: {
       para(escapeHtml(provider)),
     ] : []),
     subheading("Fees and RSVP confirmation"),
-    ...(feeRowsHtml.length ? [details(feeRowsHtml)] : []),
-    para(escapeHtml(confirmation).replace("Successful payment confirms your conference RSVP", "<strong>Successful payment confirms your conference RSVP</strong>").replace("already settled", "<strong>already settled</strong>")),
+    para(escapeHtml(letter.confirmation)),
     button(dashboard, "Open my conference dashboard"),
     para(link(hotels, "Recommended off-campus accommodation")),
     para(escapeHtml(letter.certificates)),
     para("Warm regards,<br/><strong>IIT Bombay INV.ENT</strong>"),
   ].join(""), true);
   const text = [
-    letter.title, `Dear ${opts.name},`, ...intro, extra, letter.stepsIntro,
+    letter.title, CONFERENCE_NAME, letter.preheader, `Dear ${opts.name},`, ...letter.paragraphs, letter.stepsIntro,
     letter.steps.map(s => `• ${s}`).join("\n"), "Brief schedule", letter.schedule.join("\n"),
     ...(opts.isPhdScholar ? ["ServiceSetu Research Travel Grant", grant, grantUrl, provider] : []),
-    "Fees and RSVP confirmation", feeRowsHtml.map(r => `${r.label}: ${r.value}`).join("\n"), confirmation,
-    `Open my conference dashboard: ${dashboard}`, `Recommended off-campus accommodation: ${hotels}`, letter.certificates, "Warm regards,\nIIT Bombay INV.ENT", textFooter(),
+    "Fees and RSVP confirmation", letter.confirmation,
+    `Open my conference dashboard: ${dashboard}`, `If the button does not work, open this link: ${dashboard}`,
+    `Recommended off-campus accommodation: ${hotels}`, letter.certificates, `Warm regards,\n${EMAIL_BRAND}`,
+    VENUE, `Questions? Write to ${SUPPORT}. This is an automated message.`, "iitbinvent.com",
   ].filter(Boolean).join("\n\n");
   return { subject: letter.subject, html, text };
 }

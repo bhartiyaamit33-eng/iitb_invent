@@ -332,7 +332,7 @@ export type DecisionLetter = {
 /** Copy shared by the organiser preview, dashboard notice and decision email. */
 export function decisionLetter(kind: DecisionLetterKind): DecisionLetter {
   const format = kind === "SHORTLISTED_PAPER" ? "paper" : kind === "SHORTLISTED_POSTER" ? "poster" : null;
-  const title = format ? `Your submission has been selected for a ${format} presentation` : "An invitation to attend IIT Bombay INV.ENT 2027";
+  const title = format ? `Your submission has been selected for a ${format} presentation` : "IIT Bombay INV.ENT";
   const greeting = "Greetings from the Desai Sethi School of Entrepreneurship, IIT Bombay.";
   return {
     subject: format
@@ -342,31 +342,32 @@ export function decisionLetter(kind: DecisionLetterKind): DecisionLetter {
     preheader: "30–31 January 2027 · IIT Bombay, Mumbai",
     paragraphs: format === "paper" ? [
       greeting,
-      "Congratulations! Your submission has been selected for a paper presentation at IIT Bombay INV.ENT on 30–31 January 2027. We appreciate the rigour and care you put into your work and look forward to hearing you present it on campus.",
-      "We hope you’ll also join the workshops, meet fellow researchers and spend time with the founders presenting their ventures.",
+      "Congratulations—your submission has been selected for a paper presentation at IIT Bombay INV.ENT on 30–31 January 2027. We appreciate the rigor and care reflected in your work and look forward to welcoming you to campus to hear your presentation.",
+      "Beyond your presentation, the conference offers rich sessions, discussions, and ecosystem access across both days.",
     ] : format === "poster" ? [
       greeting,
-      "Congratulations! Your submission has been selected for a poster presentation at IIT Bombay INV.ENT on 30–31 January 2027. We look forward to welcoming you to campus and discussing your research during the poster evening on 30 January.",
-      "Alongside your presentation, we hope you’ll take part in the workshops and join us for the second day of research talks and startup pitches.",
+      "Congratulations - your submission has been selected for a poster presentation at IIT Bombay INV.ENT on 30–31 January 2027. We value the effort and scholarship behind your work and look forward to welcoming you to campus to engage with your research.",
+      "Alongside presenting your poster, there is much more lined up across the two days to make your visit even more rewarding.",
     ] : [
       greeting,
-      "Thank you for submitting your work to IIT Bombay INV.ENT. We appreciate the time and thought you put into your proposal. We received more submissions than we have presentation slots and are unable to offer you a paper or poster presentation this year. We would welcome a future submission from you.",
-      "We would still be delighted to welcome you to IIT Bombay on 30–31 January 2027 as a conference delegate. We hope you’ll join the conversations on campus and bring your perspective to the workshops.",
+      "Thank you for submitting your work to IIT Bombay INV.ENT. We deeply appreciate the time, rigour, and thought you invested in your proposal. Owing to a high volume of submissions and limited presentation slots, we are unable to offer a paper or poster presentation this year, and we look forward to welcoming your future submissions.",
+      "We would still be delighted to welcome you to IIT Bombay on 30–31 January 2027 as a conference delegate and hope you will join the scholarly exchange on campus.",
     ],
-    stepsIntro: "Why join us at IIT Bombay INV.ENT?",
+    stepsIntro: "Why attend INV.ENT IIT Bombay as delegate?",
     steps: [
-      "Workshops: Join the Paper Development Workshop, the Teaching Entrepreneurship Workshop, or both.",
-      "Academic and professional networking: Meet faculty, researchers, incubators, investors, founders and venture leaders.",
-      "Startup pitches: Get to know the IIT Bombay startup community and hear founders pitch their ventures to investors.",
-      "Gala dinner and poster evening: Join researchers, founders and investors over dinner on 30 January, and discuss the posters with their presenters.",
-      ...(format === "poster" ? ["Paper sessions, keynote and awards: Join the research discussions on 31 January and stay for the closing session."] : []),
+      "Focused workshops: Participate in dedicated workshops designed for researchers and educators. Workshop on research paper development and teaching entrepreneurship",
+      "Ecosystem & academic networking: Engage directly with faculty, researchers, incubators, investors, startups and venture leaders.",
+      "Venture & pitch exposure: Experience the IIT Bombay startup ecosystem firsthand and experience  live investment pitches.\n" + (format === "paper"
+        ? "Gala dinner and poster evening (30 Jan): an evening with researchers, founders and investors"
+        : "Gala dinner: Join the gala dinner on 30 January, where poster presentations will also take place."),
+      ...(format === "poster" ? ["Paper sessions, keynote and awards (31 Jan): a full day of research and ideas, ending with the valedictory session"] : []),
     ],
     schedule: [
       "30 January: Workshops, followed by the gala dinner with poster presentations.",
-      "31 January: Paper presentations and startup pitches, followed by the keynote address, awards and valedictory session.",
+      "31 January: Paper presentations and startup pitching, concluding with the keynote speaker, awards and valedictory session.",
     ],
-    confirmation: "Successful payment confirms your conference RSVP and gives you access to your selected sessions and workshops. We will then email you the detailed agenda.",
-    certificates: "Participation certificates for attendees, presenters and workshop participants will be presented at DSSE during the valedictory session.",
+    confirmation: "Your RSVP is confirmed only upon successful payment, which gives you access to your selected sessions and workshops. Once completed, we will share the detailed agenda via email.",
+    certificates: "Participation certificates for attendees, presenters, and workshop participants will be presented at DSSE during the valedictory session.",
   };
 }
 
@@ -375,7 +376,7 @@ export function decisionLetterPlain(kind: DecisionLetterKind): string {
   const letter = decisionLetter(kind);
   return [
     ...letter.paragraphs,
-    [letter.stepsIntro + ":", ...letter.steps.map((step, index) => `${index + 1}. ${step}`)].join("\n"),
+    [letter.stepsIntro, ...letter.steps.map((step, index) => `${index + 1}. ${step}`)].join("\n"),
     ["Brief schedule", ...letter.schedule].join("\n"),
     letter.confirmation,
     letter.certificates,
