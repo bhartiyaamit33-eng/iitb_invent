@@ -439,6 +439,10 @@ export function presentationDecisionEmail(opts: {
   const letter = decisionLetter(opts.decision);
   const dashboard = `${siteOrigin()}/dashboard`;
   const hotels = `${siteOrigin()}/accommodation`;
+  const attendeeInvitation = opts.decision === "REJECTED";
+  const accommodation = attendeeInvitation
+    ? "DSSE is not providing accommodation for the conference. Participants are requested to arrange their accommodation independently. For your convenience, we have compiled a list of recommended hotels."
+    : "All participants must arrange and pay for their own accommodation. The conference does not provide accommodation.";
   const grantUrl = "https://www.servicesetu.org/travel-grant";
   const grant = opts.decision === "SHORTLISTED_PAPER"
     ? "Eligible full-time PhD scholars presenting an accepted paper can apply for up to ₹15,000 towards travel. ServiceSetu asks for applications at least 45 days before the conference."
@@ -463,7 +467,7 @@ export function presentationDecisionEmail(opts: {
     list(letter.steps),
     subheading("Brief schedule"),
     list(letter.schedule),
-    ...(opts.isPhdScholar ? [
+    ...(opts.isPhdScholar && !attendeeInvitation ? [
       subheading("ServiceSetu Research Travel Grant"),
       para(escapeHtml(grant)),
       para(link(grantUrl, "Read the grant criteria and apply on the ServiceSetu website")),
@@ -472,7 +476,8 @@ export function presentationDecisionEmail(opts: {
     subheading("Fees and RSVP confirmation"),
     para(escapeHtml(letter.confirmation)),
     button(dashboard, "Open my conference dashboard"),
-    para("All participants must arrange and pay for their own accommodation. The conference does not provide accommodation."),
+    ...(attendeeInvitation ? [subheading("Accommodation")] : []),
+    para(escapeHtml(accommodation)),
     para(link(hotels, "Recommended off-campus accommodation")),
     para(escapeHtml(letter.certificates)),
     para("Warm regards,<br/><strong>IIT Bombay INV.ENT</strong>"),
@@ -480,10 +485,11 @@ export function presentationDecisionEmail(opts: {
   const text = [
     letter.title, CONFERENCE_NAME, letter.preheader, `Dear ${opts.name},`, ...letter.paragraphs, letter.stepsIntro,
     letter.steps.map(s => `• ${s}`).join("\n"), "Brief schedule", letter.schedule.join("\n"),
-    ...(opts.isPhdScholar ? ["ServiceSetu Research Travel Grant", grant, grantUrl, provider] : []),
+    ...(opts.isPhdScholar && !attendeeInvitation ? ["ServiceSetu Research Travel Grant", grant, grantUrl, provider] : []),
     "Fees and RSVP confirmation", letter.confirmation,
     `Open my conference dashboard: ${dashboard}`, `If the button does not work, open this link: ${dashboard}`,
-    "All participants must arrange and pay for their own accommodation. The conference does not provide accommodation.",
+    ...(attendeeInvitation ? ["Accommodation"] : []),
+    accommodation,
     `Recommended off-campus accommodation: ${hotels}`, letter.certificates, `Warm regards,\n${EMAIL_BRAND}`,
     VENUE, `Questions? Write to ${SUPPORT}. This is an automated message.`, "iitbinvent.com",
   ].filter(Boolean).join("\n\n");
