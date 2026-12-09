@@ -351,22 +351,22 @@ export function decisionLetter(kind: DecisionLetterKind): DecisionLetter {
     ] : [
       greeting,
       "Thank you for submitting your work to IIT Bombay INV.ENT. We deeply appreciate the time, rigour, and thought you invested in your proposal. Owing to a high volume of submissions and limited presentation slots, we are unable to offer a paper or poster presentation this year, and we look forward to welcoming your future submissions.",
-      "We would still be delighted to welcome you to IIT Bombay on 30–31 January 2027 as a conference delegate and hope you will join the scholarly exchange on campus.",
+      "We would nevertheless be delighted to welcome you to IIT Bombay on 30–31 January 2027 as a conference attendee and hope you will join the scholarly exchange on campus.",
     ],
     stepsIntro: "Why attend INV.ENT IIT Bombay?",
     steps: [
-      "Focused workshops: Participate in dedicated workshops designed for researchers and educators. Workshop on research paper development and teaching entrepreneurship",
+      format ? "Focused workshops: Participate in dedicated workshops designed for researchers and educators. Workshop on research paper development and teaching entrepreneurship" : "Focused workshops: Participate in dedicated workshops designed for researchers and educators, including the Paper Development Workshop and Teaching Entrepreneurship in the Age of AI.",
       "Ecosystem & academic networking: Engage directly with faculty, researchers, incubators, investors, startups and venture leaders.",
-      "Venture & pitch exposure: Experience the IIT Bombay startup ecosystem firsthand and experience  live investment pitches.\n" + (format === "paper"
+      ...(format ? ["Venture & pitch exposure: Experience the IIT Bombay startup ecosystem firsthand and experience  live investment pitches.\n" + (format === "paper"
         ? "Gala Networking Dinner and poster evening (30 Jan): an evening with researchers, founders and investors"
-        : "Gala Networking Dinner: Join the Gala Networking Dinner on 30 January, following the poster session."),
+        : "Gala Networking Dinner: Join the Gala Networking Dinner on 30 January, following the poster session.")] : ["Venture & pitch exposure: Experience the IIT Bombay startup ecosystem firsthand and witness live investment pitches.", "Gala Networking Dinner: Join us on 30 January for an evening of conversations and networking with researchers, founders, faculty members and investors, following the poster session."]),
       ...(format === "poster" ? ["Paper sessions, keynote and awards (31 Jan): a full day of research and ideas, ending with the valedictory session"] : []),
     ],
     schedule: [
       "30 January: Workshops and poster presentations, followed by the Gala Networking Dinner.",
       "31 January: Paper presentations and startup pitching, concluding with the keynote speaker, awards and valedictory session.",
     ],
-    confirmation: "Your RSVP is confirmed only upon successful payment, which gives you access to your selected sessions and workshops. Once completed, we will share the detailed agenda via email.",
+    confirmation: format ? "Your RSVP is confirmed only upon successful payment, which gives you access to your selected sessions and workshops. Once completed, we will share the detailed agenda via email." : "Your RSVP is confirmed only upon successful payment, which gives you access to conference sessions, workshops and the Gala Networking Dinner. Please log in to your conference dashboard, review your profile, confirm your participation plans and proceed to payment.",
     certificates: "Participation certificates for attendees, presenters, and workshop participants will be presented at DSSE during the valedictory session.",
   };
 }
