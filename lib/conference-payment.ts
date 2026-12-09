@@ -467,34 +467,71 @@ async function applyVerifiedPayment(transId: string): Promise<void> {
       before: { paymentStatus: marked.before.paymentStatus },
       after: { paymentStatus: "PAID", transId, amount: payment.amount },
     });
-    // The receipt below carries the ticket, so the payer gets one email.
-    await issueEventTicketForApplication(applicationId, { notify: true, email: false });
   }
 
   await mailReceiptOnce(transId);
 }
 
 async function mailReceiptOnce(transId: string): Promise<void> {
-  // Claim first so a concurrent I and R notice cannot both send it.
+  const payment = await receiptReadyPayment(transId);
+  if (!payment) return;
+
+  // Claim only after settlement. A concurrent I and R notice cannot both
+  // prepare the ticket and send it, and an underpayment consumes no claim.
   const claimed = await prisma.gatewayPayment.updateMany({
-    where: { transId, verified: true, receiptMailedAt: null },
+    where: {
+      transId,
+      verified: true,
+      receiptMailedAt: null,
+      application: { paymentStatus: { in: ["PAID", "WAIVED"] } },
+    },
     data: { receiptMailedAt: new Date() },
   });
   if (claimed.count !== 1) return;
 
-  const payment = await prisma.gatewayPayment.findUniqueOrThrow({
+  let sent = false;
+  try {
+    // Retrying after a ticket failure must finish issuance before sending.
+    // The combined receipt is the only email, including on repeated callbacks.
+    await issueEventTicketForApplication(payment.application.id, { notify: true, email: false });
+    const result = await sendReceiptEmail(payment, payment.application);
+    sent = result.ok;
+  } finally {
+    if (!sent) {
+      // Release on preparation errors as well as transport failures.
+      await prisma.gatewayPayment.update({
+        where: { transId },
+        data: { receiptMailedAt: null },
+      });
+    }
+  }
+}
+
+/** A gateway ACK alone does not mean the registration fee has been settled. */
+async function receiptReadyPayment(transId: string) {
+  let payment = await prisma.gatewayPayment.findUnique({
     where: { transId },
     include: { application: true },
   });
-  if (!payment.application) return;
-  const result = await sendReceiptEmail(payment, payment.application);
-  if (!result.ok) {
-    // Release the claim so the next notice or an admin re-check retries it.
-    await prisma.gatewayPayment.update({
+  if (!payment?.verified || !payment.application) return null;
+  const app = payment.application;
+  if (app.paymentStatus !== "PAID" && app.paymentStatus !== "WAIVED") return null;
+  const paid = rupeesToPaise(payment.amount);
+  if (paid === null || paid < payableAmountPaise(app)) return null;
+
+  // Older registrations can reach reconciliation without revisiting their
+  // dashboard. Allocate the real ID before rendering, never a ticket fallback.
+  if (!app.applicationNumber) {
+    await ensureApplicationNumbers();
+    payment = await prisma.gatewayPayment.findUniqueOrThrow({
       where: { transId },
-      data: { receiptMailedAt: null },
+      include: { application: true },
     });
   }
+  if (!payment.application?.applicationNumber) {
+    throw new Error(`Cannot send payment receipt without an application number: ${transId}`);
+  }
+  return { ...payment, application: payment.application };
 }
 
 /**
@@ -517,13 +554,20 @@ async function sendReceiptEmail(payment: GatewayPayment, app: ConferenceApplicat
       "",
     payUrl: conferencePaymentUrl(app.paymentToken),
   };
-  const ticket = app.userId
+  const settled = app.paymentStatus === "PAID" || app.paymentStatus === "WAIVED";
+  const participation = settled ? {
+    conferenceId: app.applicationNumber,
+    plansSaved: app.plansSavedAt !== null,
+    workshopChoices: app.workshopChoices,
+    galaDinner: app.galaDinner,
+  } : undefined;
+  const ticket = settled && app.userId
     ? await prisma.registration.findUnique({
         where: { userId_editionId: { userId: app.userId, editionId: app.editionId } },
         include: { edition: { select: { name: true, startsAt: true } } },
       })
     : null;
-  return ticket
+  return ticket?.status === "CONFIRMED"
     ? sendRegistrationConfirmed({
         to: app.email,
         name: app.name,
@@ -533,8 +577,9 @@ async function sendReceiptEmail(payment: GatewayPayment, app: ConferenceApplicat
         userId: app.userId,
         registrationId: ticket.id,
         payment: receipt,
+        participation,
       })
-    : sendPaymentReceipt({ to: app.email, name: app.name, ...receipt, userId: app.userId });
+    : sendPaymentReceipt({ to: app.email, name: app.name, ...receipt, userId: app.userId, participation });
 }
 
 /**
@@ -545,12 +590,9 @@ async function sendReceiptEmail(payment: GatewayPayment, app: ConferenceApplicat
 export async function resendPaymentReceipt(
   transId: string,
 ): Promise<{ ok: boolean; to?: string; error?: string }> {
-  const payment = await prisma.gatewayPayment.findUnique({
-    where: { transId },
-    include: { application: true },
-  });
-  if (!payment?.verified || !payment.application) {
-    return { ok: false, error: "Only a confirmed payment that belongs to a registration has a receipt." };
+  const payment = await receiptReadyPayment(transId);
+  if (!payment) {
+    return { ok: false, error: "Only a verified, sufficient payment for a settled registration has a receipt." };
   }
   const to = payment.application.email;
   const result = await sendReceiptEmail(payment, payment.application);
