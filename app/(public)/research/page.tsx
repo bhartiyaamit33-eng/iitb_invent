@@ -19,6 +19,7 @@ import {
   pageMetadata,
 } from "@/lib/seo";
 import { ResearchCall } from "./ResearchCall";
+import { isConferenceRegistrationPaused } from "@/lib/registration-pause";
 
 export const dynamic = "force-dynamic";
 export const fetchCache = "force-no-store";
@@ -101,6 +102,7 @@ export default async function ResearchPage() {
             : null
         }
         signedIn={Boolean(user)}
+        registrationPaused={isConferenceRegistrationPaused()}
         timeline={markTimeline(KEY_DATES)}
       />
     </SiteShell>

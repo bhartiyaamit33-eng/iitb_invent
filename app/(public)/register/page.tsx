@@ -9,6 +9,10 @@ import { LOGIN_TO_SUBMIT_HREF } from "@/lib/landing";
 import { EVENT_DATES } from "@/lib/site-content";
 import { noIndex, pageMetadata } from "@/lib/seo";
 import { SubmissionForm } from "../research/SubmissionForm";
+import {
+  REGISTRATION_PAUSED_MESSAGE,
+  isConferenceRegistrationPaused,
+} from "@/lib/registration-pause";
 
 export const dynamic = "force-dynamic";
 
@@ -36,16 +40,46 @@ export default async function RegisterPage({
 }) {
   const { error } = await searchParams;
   const user = await getCurrentUser();
-  if (!user) redirect(LOGIN_TO_SUBMIT_HREF);
+  const paused = isConferenceRegistrationPaused();
 
-  const application = await findMyConferenceApplication({
-    userId: user.id,
-    email: user.email,
-  }).catch((err) => {
-    console.error("[register] lookup", err);
-    return null;
-  });
+  const application = user
+    ? await findMyConferenceApplication({
+        userId: user.id,
+        email: user.email,
+      }).catch((err) => {
+        console.error("[register] lookup", err);
+        return null;
+      })
+    : null;
   if (application) redirect("/dashboard");
+  if (paused) {
+    return (
+      <SiteShell crumbs={[{ href: "/register", label: "Registration" }]}>
+        <PageHero
+          kicker="Registration · paused"
+          title="Registration is paused"
+          lede={REGISTRATION_PAUSED_MESSAGE}
+          meta={[
+            `Conference · ${EVENT_DATES}`,
+            "Venue · IIT Bombay, Mumbai",
+            "General registration · paused",
+          ]}
+        />
+        <section className="site-section is-tight" id="submit" data-testid="conference-submit">
+          <div className="site-shell" style={{ maxWidth: 820 }}>
+            <p className="site-alert" role="status" data-testid="registration-paused">
+              {REGISTRATION_PAUSED_MESSAGE}{" "}
+              <Link href="/login">Log in</Link>
+            </p>
+            <p className="site-form-fine">
+              Questions: support@iitbinvent.com
+            </p>
+          </div>
+        </section>
+      </SiteShell>
+    );
+  }
+  if (!user) redirect(LOGIN_TO_SUBMIT_HREF);
 
   return (
     <SiteShell crumbs={[{ href: "/register", label: "Registration" }]}>

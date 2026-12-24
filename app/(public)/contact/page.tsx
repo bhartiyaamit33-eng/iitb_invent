@@ -5,6 +5,10 @@ import { SiteShell } from "@/components/site/SiteShell";
 import { getSiteChrome } from "@/lib/site-chrome";
 import { submitHrefFor } from "@/lib/landing";
 import {
+  REGISTRATION_PAUSED_MESSAGE,
+  isConferenceRegistrationPaused,
+} from "@/lib/registration-pause";
+import {
   absoluteUrl,
   breadcrumbJsonLd,
   graphJsonLd,
@@ -163,7 +167,9 @@ export default async function ContactPage() {
         <div className="site-shell" style={{ position: "relative" }}>
           <h2 id="take-part-heading">Or just take part.</h2>
           <p className="lead">
-            The call for papers is closed. General attendee registration is open: anyone can register and pay.
+            {isConferenceRegistrationPaused()
+              ? REGISTRATION_PAUSED_MESSAGE
+              : "The call for papers is closed. General attendee registration is open: anyone can register and pay."}
           </p>
           <div className="cta-row">
             <Link className="site-btn site-btn-white" href={submitHref}>

@@ -4,6 +4,10 @@ import { PageHero } from "@/components/site/PageHero";
 import { SiteShell } from "@/components/site/SiteShell";
 import { CANONICAL_FAQS } from "@/lib/seo-content";
 import {
+  REGISTRATION_PAUSED_MESSAGE,
+  isConferenceRegistrationPaused,
+} from "@/lib/registration-pause";
+import {
   breadcrumbJsonLd,
   faqPageJsonLd,
   graphJsonLd,
@@ -19,7 +23,17 @@ export const metadata = pageMetadata({
   path: "/faq",
 });
 
+export const dynamic = "force-dynamic";
+
 export default function FaqPage() {
+  const paused = isConferenceRegistrationPaused();
+  const faqs = paused
+    ? CANONICAL_FAQS.map((item) =>
+        item.question === "How do I register for IITB INV.ENT?"
+          ? { ...item, answer: REGISTRATION_PAUSED_MESSAGE }
+          : item,
+      )
+    : CANONICAL_FAQS;
   return (
     <SiteShell crumbs={[{ href: "/faq", label: "FAQ" }]}>
       <JsonLd
@@ -52,7 +66,7 @@ export default function FaqPage() {
       <section className="site-section is-tight">
         <div className="site-shell">
           <dl className="faq-list" data-testid="faq-list">
-            {CANONICAL_FAQS.map((item) => (
+            {faqs.map((item) => (
               <div key={item.question}>
                 <dt>
                   <h2>{item.question}</h2>
