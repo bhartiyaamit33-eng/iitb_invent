@@ -4,7 +4,11 @@ import { LogoReel, LogoWall } from "./LogoWall";
 import { PhotoLanes } from "./PhotoLanes";
 import { withBasePath } from "@/lib/base-path";
 import { CtaOrbits, IntersectField, LineIcon, NavyGeometry } from "./decor";
-import { REGISTRATION_STATUS_NOTE, submitHrefFor, type LandingStat } from "@/lib/landing";
+import { submitHrefFor, type LandingStat } from "@/lib/landing";
+import {
+  isConferenceRegistrationPaused,
+  registrationStatusNote,
+} from "@/lib/registration-pause";
 import {
   AUDIENCE,
   EVENT_DATES_SHORT,
@@ -25,6 +29,8 @@ export function SiteLanding({
 }) {
   const submitHref = submitHrefFor(Boolean(signedInName));
   const registerHref = signedInName ? "/dashboard" : submitHref;
+  const paused = isConferenceRegistrationPaused();
+  const statusNote = registrationStatusNote();
 
   return (
     <>
@@ -46,7 +52,7 @@ export function SiteLanding({
           </h1>
           <p className="hero-meta">{EVENT_DATES_SHORT.replace("JAN", "JANUARY")}</p>
           <p className="hero-deadline" data-testid="registration-status">
-            {REGISTRATION_STATUS_NOTE}
+            {statusNote}
           </p>
           <div className="cta-row" data-testid="cta-hero">
             <Link className="site-btn" href={registerHref} data-testid="hero-register">
@@ -175,8 +181,9 @@ export function SiteLanding({
             the conversation.
           </h2>
           <p className="lead">
-            The call for papers is closed. Researchers, founders, investors, incubators,
-            students and operators can still register as general attendees and pay.
+            {paused
+              ? "New conference registration is paused while the site is being migrated. Existing registrants can still log in."
+              : "The call for papers is closed. Researchers, founders, investors, incubators, students and operators can still register as general attendees and pay."}
           </p>
           <p className="lead">That’s IITB INV.ENT.</p>
           <div className="cta-row" data-testid="cta-register">

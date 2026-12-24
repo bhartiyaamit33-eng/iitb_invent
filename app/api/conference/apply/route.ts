@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { processConferenceApplication } from "@/lib/conference-submit";
+import {
+  REGISTRATION_PAUSED_MESSAGE,
+  isConferenceRegistrationPaused,
+} from "@/lib/registration-pause";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -12,6 +16,12 @@ export const maxDuration = 60;
  */
 export async function POST(req: Request) {
   try {
+    if (isConferenceRegistrationPaused()) {
+      return NextResponse.json(
+        { ok: false, error: REGISTRATION_PAUSED_MESSAGE },
+        { status: 403 },
+      );
+    }
     const session = await auth();
     if (!session?.user) {
       return NextResponse.json(

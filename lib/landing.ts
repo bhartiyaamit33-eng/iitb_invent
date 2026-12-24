@@ -59,6 +59,8 @@ export const ABSTRACT_DEADLINE_AT = "2026-10-25";
 /** Shown where the old deadline extension used to sit. */
 export const REGISTRATION_STATUS_NOTE =
   "The call for papers is closed. General attendee registration is open: anyone can register and pay.";
+// The live note is registrationStatusNote() in lib/registration-pause.ts, which
+// switches to the pause message while conference-registration.paused exists.
 
 /**
  * The four milestones from the Call for Papers artwork, which is the source of

@@ -32,6 +32,7 @@ import {
   RESEARCH_HIGHLIGHTS,
   RESEARCH_TRACKS,
 } from "@/lib/site-content";
+import { REGISTRATION_PAUSED_MESSAGE } from "@/lib/registration-pause";
 
 const TRACK_ICONS: Record<string, LineIconName> = {
   paper: "paper",
@@ -46,10 +47,12 @@ const FEE_BANDS: ConferenceFeeBand[] = ["student", "faculty", "industry"];
 export function ResearchCall({
   application,
   signedIn,
+  registrationPaused = false,
   timeline,
 }: {
   application: ResearchApplication | null;
   signedIn: boolean;
+  registrationPaused?: boolean;
   timeline: TimelineItem[];
 }) {
   const submitHref = submitHrefFor(signedIn);
@@ -59,17 +62,21 @@ export function ResearchCall({
       <PageHero
         kicker="Call for papers · closed"
         title="Research at INV.ENT"
-        lede="The call for papers is closed. Anyone can still register as a general attendee and pay the registration fee."
+        lede={
+          registrationPaused
+            ? REGISTRATION_PAUSED_MESSAGE
+            : "The call for papers is closed. Anyone can still register as a general attendee and pay the registration fee."
+        }
         meta={[
           `Conference · ${EVENT_DATES}`,
           "Venue · IIT Bombay, Mumbai",
           "Abstract submissions · closed",
-          "General registration · open",
+          registrationPaused ? "General registration · paused" : "General registration · open",
         ]}
       >
         <div className="cta-row" style={{ justifyContent: "flex-start" }}>
-          <Link className="site-btn" href={submitHref} data-testid="hero-submit-cta">
-            Register as an attendee →
+          <Link className="site-btn" href={registrationPaused ? "/register" : submitHref} data-testid="hero-submit-cta">
+            {registrationPaused ? "Registration paused" : "Register as an attendee →"}
           </Link>
           <a className="site-btn site-btn-ghost" href="#tracks">
             See the tracks
@@ -167,7 +174,11 @@ export function ResearchCall({
             ))}
             <div className="room-item">
               <LineIcon name="network" />
-              <p>General attendees — registration is open</p>
+              <p>
+                {registrationPaused
+                  ? "General attendees — registration is paused"
+                  : "General attendees — registration is open"}
+              </p>
             </div>
           </div>
         </div>
@@ -303,12 +314,22 @@ export function ResearchCall({
           <p className="site-kicker is-blue">Registration</p>
           <h2 id="submit-heading">Register as an attendee</h2>
           <p className="lead">
-            The call for papers is closed. Register as a general attendee in a few short
-            steps. You pay when you register and receive a proforma invoice by email.
+            {registrationPaused
+              ? REGISTRATION_PAUSED_MESSAGE
+              : "The call for papers is closed. Register as a general attendee in a few short steps. You pay when you register and receive a proforma invoice by email."}
           </p>
 
           {application ? (
             <ApplicationPanel application={application} signedIn={signedIn} />
+          ) : registrationPaused ? (
+            <div className="site-panel" data-testid="registration-paused">
+              <p className="lead">{REGISTRATION_PAUSED_MESSAGE}</p>
+              <div className="cta-row" style={{ justifyContent: "flex-start" }}>
+                <Link className="site-btn" href="/login">
+                  Log in
+                </Link>
+              </div>
+            </div>
           ) : (
             <div className="site-panel" data-testid="submit-login-gate">
               <p className="lead">
@@ -343,7 +364,9 @@ export function ResearchCall({
             Contribute.
           </h2>
           <p className="lead">
-            The call for papers is closed. Register as a general attendee and pay online.
+            {registrationPaused
+              ? REGISTRATION_PAUSED_MESSAGE
+              : "The call for papers is closed. Register as a general attendee and pay online."}
             For any queries, write to{" "}
             <a href={`mailto:${CONFERENCE_EMAIL}`} style={{ color: "#fff" }}>
               {CONFERENCE_EMAIL}
@@ -353,10 +376,10 @@ export function ResearchCall({
           <div className="cta-row">
             <Link
               className="site-btn site-btn-white"
-              href={submitHref}
+              href={registrationPaused ? "/register" : submitHref}
               data-testid="cfp-submit-cta"
             >
-              Register as an attendee →
+              {registrationPaused ? "Registration paused" : "Register as an attendee →"}
             </Link>
           </div>
         </div>

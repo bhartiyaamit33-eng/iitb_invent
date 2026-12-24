@@ -8,6 +8,7 @@ import { prisma } from "@/lib/db";
 import { isAdminEmail } from "@/lib/auth/roles";
 import { attendeeHome } from "@/lib/auth/attendee";
 import { SUBMIT_HREF } from "@/lib/landing";
+import { isConferenceRegistrationPaused } from "@/lib/registration-pause";
 import { withBasePath } from "@/lib/base-path";
 import { sendSignupThankYouForUser } from "@/lib/email/transactions";
 import { IconGoogle } from "@/components/icons";
@@ -128,7 +129,9 @@ export default async function SignupPage({
           <p className="site-kicker is-blue">IITB INV.ENT · Create account</p>
           <h1>Sign up</h1>
           <p className="lead" style={{ marginTop: 18 }}>
-            Name and email only. Profile details come after, never a gate.
+            {isConferenceRegistrationPaused()
+              ? "New conference registration is paused while the site is being migrated. An account is not a ticket, and a new registration cannot be completed until registration resumes."
+              : "Name and email only. Profile details come after, never a gate."}
           </p>
 
           {params.error === "exists" ? (

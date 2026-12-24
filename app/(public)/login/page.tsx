@@ -6,6 +6,7 @@ import { auth, oauthProvidersEnabled, signIn } from "@/auth";
 import { attendeeHome } from "@/lib/auth/attendee";
 import { prisma } from "@/lib/db";
 import { SUBMIT_HREF } from "@/lib/landing";
+import { isConferenceRegistrationPaused } from "@/lib/registration-pause";
 import { withBasePath } from "@/lib/base-path";
 import { IconGoogle } from "@/components/icons";
 import { InventMark } from "@/components/site/InventMark";
@@ -106,8 +107,9 @@ export default async function LoginPage({
           <p className="site-kicker is-blue">IITB INV.ENT · Sign in</p>
           <h1>Login</h1>
           <p className="lead" style={{ marginTop: 18 }}>
-            Sign in to register as a general attendee and pay, or to manage a submission
-            already with the committee. An account is not a ticket to the event.
+            {isConferenceRegistrationPaused()
+              ? "New conference registration is paused while the site is being migrated. Sign in to manage an existing registration or submission. An account is not a ticket to the event."
+              : "Sign in to register as a general attendee and pay, or to manage a submission already with the committee. An account is not a ticket to the event."}
           </p>
           <p style={{ marginTop: 12, fontSize: 14.5, color: "var(--mute)", maxWidth: "46ch" }}>
             Programme-committee reviewers open the link sent to them, choose a password,

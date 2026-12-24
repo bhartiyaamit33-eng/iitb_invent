@@ -32,6 +32,9 @@ id_ed25519*
 # Server-local Compose overrides (database password).
 docker-compose.override.yml
 
+# Server-local registration pause flag. Create to pause, delete to resume.
+/conference-registration.paused
+
 # ── Local data ────────────────────────────────────────────────────────────────
 # Uploaded abstracts when S3 is not configured.
 /data/

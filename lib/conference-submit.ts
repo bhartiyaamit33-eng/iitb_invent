@@ -28,6 +28,10 @@ import { ensurePayerId, sendProformaInvoice } from "@/lib/conference-payment";
 import {
   sendConferenceApplicationCopy,
 } from "@/lib/email/transactions";
+import {
+  REGISTRATION_PAUSED_MESSAGE,
+  isConferenceRegistrationPaused,
+} from "@/lib/registration-pause";
 
 export type ConferenceSubmitResult =
   /** feeDue: an attendee registration, payable now (proforma emailed). */
@@ -75,6 +79,9 @@ async function withTimeout<T>(
 export async function processConferenceApplication(
   formData: FormData,
 ): Promise<ConferenceSubmitResult> {
+  if (isConferenceRegistrationPaused()) {
+    return { error: REGISTRATION_PAUSED_MESSAGE };
+  }
   const sessionUser = await getCurrentUser();
   if (!sessionUser) {
     return { error: "Please log in to complete registration." };
